@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pinote</title>
+  <meta name="description" content="Pinote: folders of paper-style notes for the things you want to keep." />
+  <meta name="theme-color" content="#fbf7f0" />
+
+  <!-- Sofia: wordmark only. Inter: everything else. Georgia (built in): note paper. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sofia&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../assets/catch-game.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/games.css" />
+</head>
+
+<body>
+
+  <button type="button" class="skip-link" onclick="document.getElementById('view').focus()">Skip to content</button>
+
+  <div class="app">
+
+    <header class="topbar">
+      <a class="topbar-logo wordmark" href="#/folders" aria-label="Pinote home">Pinote<span data-wordmark-plus hidden>+</span></a>
+      <span class="demo-badge" data-demo-badge hidden>Demo</span>
+    </header>
+
+    <!-- Computers: the same tabs as a column on the left -->
+    <nav class="sidebar" aria-label="Main">
+      <a class="navtab" data-tab="plus" href="#/plus"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Pinote+</span></a>
+      <a class="navtab" data-tab="folders" href="#/folders"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h7.5A1.5 1.5 0 0 1 20 8v1.5"/><path d="M3.5 18.5l2.2-8A1.5 1.5 0 0 1 7.1 9.5h13.4a1 1 0 0 1 1 1.3l-2 7a1.5 1.5 0 0 1-1.4 1.2H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Folders</span></a>
+      <a class="navtab" data-tab="explore" href="#/explore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Explore</span></a>
+      <a class="navtab" data-tab="settings" href="#/settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg><span>Settings</span></a>
+    </nav>
+
+    <main id="view" class="content" tabindex="-1"></main>
+
+    <!-- Phones: tab bar at the bottom, in the approved order -->
+    <nav class="tabbar" aria-label="Main">
+      <a class="navtab" data-tab="plus" href="#/plus"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span>Pinote+</span></a>
+      <a class="navtab" data-tab="folders" href="#/folders"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 7.5V6a1.5 1.5 0 0 1 1.5-1.5h4l2 2h7.5A1.5 1.5 0 0 1 20 8v1.5"/><path d="M3.5 18.5l2.2-8A1.5 1.5 0 0 1 7.1 9.5h13.4a1 1 0 0 1 1 1.3l-2 7a1.5 1.5 0 0 1-1.4 1.2H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>Folders</span></a>
+      <a class="navtab" data-tab="explore" href="#/explore"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Explore</span></a>
+      <a class="navtab" data-tab="settings" href="#/settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg><span>Settings</span></a>
+    </nav>
+
+  </div>
+
+  <div id="modal-root"></div>
+
+  <!-- The falling-notes game (one of the games in Explore) -->
+  <script src="../assets/catch-game.js"></script>
+  <script type="module" src="js/main.js"></script>
+
+</body>
+</html>

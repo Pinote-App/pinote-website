@@ -2,6 +2,21 @@
 <html lang="en">
 
 <head>
+
+  <!-- Returning visitors skip the entrance and go straight to Explore.
+       Links to other pages (like #privacy) still open directly. -->
+  <script>
+    (function () {
+      try {
+        var hash = window.location.hash;
+        if ((hash === "" || hash === "#" || hash === "#home") &&
+            window.localStorage.getItem("pinoteIntroSeen")) {
+          window.location.replace("app/#/explore");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <meta charset="UTF-8" />
 
   <meta
@@ -18,6 +33,7 @@
 
   <!--
     Sofia is used ONLY for the Pinote wordmark.
+    Inter is used for all other text.
     No font file is stored in the GitHub repository.
   -->
 
@@ -33,123 +49,100 @@
   />
 
   <link
-    href="https://fonts.googleapis.com/css2?family=Sofia&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sofia&display=swap"
     rel="stylesheet"
   />
+
 
   <style>
 
     /* =========================================================
        PINOTE WEBSITE
+       Cozy stationery + soft glitter.
+       Fonts: Sofia (wordmark only), Inter (everything else).
        ========================================================= */
 
     :root {
+      --paper: #f8f2e9;
+      --paper-card: rgba(255, 253, 249, 0.84);
+      --ink: #2f2621;
+      --text: #615750;
+      --muted: #968b83;
+      --dot: rgba(166, 144, 117, 0.24);
 
-      --paper: #f7f3eb;
+      --lavender: #bea3df;
+      --lavender-dark: #a58acd;
+      --lavender-deep: #8667b4;
+      --lavender-soft: #f1e9fa;
 
-      --ink: #302923;
+      --pink: #f6c3d2;
+      --pink-deep: #e59ab4;
+      --pink-soft: #fde9ef;
 
-      --text: #625b55;
-
-      --muted: #958c84;
-
-      --dot:
-        rgba(
-          166,
-          144,
-          117,
-          0.27
-        );
-
-      --lavender: #bda2dc;
-
-      --lavender-dark: #a789d0;
-
-      --lavender-deep: #9270bd;
-
-      --lavender-soft: #eee5f7;
+      --gold: #ecd39f;
+      --gold-deep: #c9a45c;
 
       --latte: #b6946c;
-
       --latte-dark: #7c5d3e;
 
-      --white:
-        rgba(
-          255,
-          255,
-          255,
-          0.92
-        );
+      --white: rgba(255, 255, 255, 0.92);
+      --line: rgba(165, 138, 205, 0.18);
 
-      --shadow:
-        0 28px 70px
-        rgba(
-          82,
-          62,
-          45,
-          0.16
-        );
+      --shadow: 0 28px 70px rgba(82, 62, 45, 0.16);
+      --shadow-card: 0 22px 60px rgba(104, 76, 120, 0.10), 0 2px 6px rgba(82, 62, 45, 0.04);
+
+      --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+
+      /* Tiny glitter specks, used on buttons and pills */
+      --glitter:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.95) 0 0.9px, transparent 1.5px),
+        radial-gradient(circle at 70% 65%, rgba(255, 255, 255, 0.8) 0 0.8px, transparent 1.4px),
+        radial-gradient(circle at 45% 85%, rgba(255, 244, 210, 0.9) 0 0.7px, transparent 1.3px),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.85) 0 0.7px, transparent 1.3px);
     }
-
 
     * {
       box-sizing: border-box;
     }
 
-
     html {
       scroll-behavior: smooth;
     }
 
-
     body {
-
       margin: 0;
-
       min-height: 100vh;
-
-      font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Arial,
-        Helvetica,
-        sans-serif;
-
-      color:
-        var(--ink);
-
-      background-color:
-        var(--paper);
-
+      font-family: var(--ui-font);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      background-color: var(--paper);
       background-image:
-
-        radial-gradient(
-          circle,
-          var(--dot)
-          1.7px,
-          transparent
-          1.8px
-        );
-
-      background-size:
-        34px 34px;
+        radial-gradient(circle, var(--dot) 1.6px, transparent 1.7px),
+        radial-gradient(1100px 700px at -5% -5%, rgba(246, 195, 210, 0.30), transparent 62%),
+        radial-gradient(1000px 800px at 105% 25%, rgba(190, 163, 223, 0.24), transparent 60%),
+        radial-gradient(900px 600px at 40% 105%, rgba(236, 211, 159, 0.20), transparent 60%);
+      background-size: 34px 34px, auto, auto, auto;
     }
 
-
     a {
-
       color: inherit;
-
       text-decoration: none;
     }
 
-
     button {
-
       font: inherit;
-
       color: inherit;
+    }
+
+    ::selection {
+      background: var(--pink);
+      color: var(--ink);
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--lavender-dark);
+      outline-offset: 3px;
+      border-radius: 10px;
     }
 
 
@@ -158,11 +151,7 @@
        ========================================================= */
 
     .pinote-wordmark {
-
-      font-family:
-        "Sofia",
-        cursive;
-
+      font-family: "Sofia", cursive;
       font-weight: 400;
     }
 
@@ -172,55 +161,52 @@
        ========================================================= */
 
     .site-shell {
-
       position: relative;
-
       min-height: 100vh;
-
       overflow: hidden;
     }
 
-
     .glow {
-
       position: fixed;
-
-      width: 440px;
-
-      height: 440px;
-
+      width: 460px;
+      height: 460px;
       border-radius: 50%;
-
-      background:
-        rgba(
-          189,
-          162,
-          220,
-          0.11
-        );
-
-      filter:
-        blur(55px);
-
+      filter: blur(60px);
       pointer-events: none;
-
       z-index: 0;
     }
 
-
     .glow.one {
-
       top: -170px;
-
       right: -140px;
+      background: rgba(190, 163, 223, 0.16);
     }
 
-
     .glow.two {
-
       bottom: -190px;
-
       left: -180px;
+      background: rgba(246, 195, 210, 0.20);
+    }
+
+    /* Twinkling sparkles across the page (made by the script) */
+
+    .sparkle-field {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .twinkle {
+      position: absolute;
+      width: var(--s, 10px);
+      height: var(--s, 10px);
+      background: currentColor;
+      clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      opacity: 0;
+      filter: drop-shadow(0 0 4px currentColor);
+      animation: twinkle var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
     }
 
 
@@ -229,74 +215,68 @@
        ========================================================= */
 
     header {
-
       position: relative;
-
       z-index: 20;
-
       display: flex;
-
-      justify-content:
-        space-between;
-
+      justify-content: flex-end;
       align-items: center;
-
-      padding:
-        28px
-        6vw;
+      padding: 26px 6vw;
     }
-
-
-    .site-logo {
-
-      font-size: 39px;
-
-      line-height: 1;
-
-      cursor: pointer;
-    }
-
 
     .nav {
-
       display: flex;
-
       align-items: center;
-
-      gap: 28px;
-
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       font-size: 14px;
-
-      color: #716861;
+      font-weight: 500;
+      color: #6d635c;
     }
-
 
     .nav button,
     .nav a {
-
       appearance: none;
-
       border: 0;
-
       background: none;
-
-      padding: 0;
-
+      padding: 9px 16px;
+      border-radius: 999px;
       cursor: pointer;
-
-      transition:
-        opacity 0.2s ease,
-        transform 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
-
 
     .nav button:hover,
     .nav a:hover {
+      background: var(--lavender-soft);
+      color: var(--lavender-deep);
+      transform: translateY(-1px);
+    }
 
-      opacity: 0.55;
+    .nav .nav-play {
+      position: relative;
+      overflow: hidden;
+      color: white;
+      background: linear-gradient(135deg, var(--lavender), var(--pink-deep));
+      box-shadow: 0 6px 16px rgba(165, 138, 205, 0.30);
+    }
 
-      transform:
-        translateY(-1px);
+    .nav .nav-play::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--glitter);
+      background-size: 14px 14px, 19px 19px, 11px 11px, 23px 23px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .nav .nav-play:hover {
+      color: white;
+      background: linear-gradient(135deg, var(--lavender-dark), var(--pink-deep));
     }
 
 
@@ -305,1381 +285,274 @@
        ========================================================= */
 
     .page-view {
-
       display: none;
     }
 
-
     .page-view.active {
-
       display: block;
     }
 
 
     /* =========================================================
-       HERO
+       WASHI TAPE (shared by cards)
        ========================================================= */
 
-    .hero {
 
-      position: relative;
-
-      z-index: 2;
-
-      min-height:
-        calc(
-          100vh - 96px
-        );
-
-      display: grid;
-
-      grid-template-columns:
-        minmax(0, 1.05fr)
-        minmax(390px, 0.95fr);
-
-      align-items: center;
-
-      gap: 70px;
-
-      padding:
-        35px
-        7vw
-        90px;
-    }
-
-
-    .hero-copy {
-
-      max-width: 650px;
-    }
-
-
-    .eyebrow {
-
-      display: inline-flex;
-
-      align-items: center;
-
-      gap: 9px;
-
-      padding:
-        10px
-        15px;
-
-      border-radius: 999px;
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.64
-        );
-
-      border:
-        1px solid
-        rgba(
-          123,
-          90,
-          57,
-          0.12
-        );
-
-      backdrop-filter:
-        blur(10px);
-
-      font-size: 12px;
-
-      letter-spacing: 0.12em;
-
-      text-transform: uppercase;
-
-      color:
-        var(--latte-dark);
-    }
-
-
-    .eyebrow-dot {
-
-      width: 8px;
-
-      height: 8px;
-
-      border-radius: 50%;
-
-      background:
-        var(--lavender);
-
-      box-shadow:
-        0 0 0 4px
-        rgba(
-          189,
-          162,
-          220,
-          0.15
-        );
-    }
-
-
-    .hero-title {
-
-      margin:
-        24px
-        0
-        18px;
-
-      font-size:
-        clamp(
-          78px,
-          8vw,
-          126px
-        );
-
-      line-height: 0.92;
-
-      letter-spacing: -2px;
-    }
-
-
-    .hero-copy > p {
-
-      max-width: 570px;
-
-      margin: 0;
-
-      color:
-        var(--text);
-
-      font-size:
-        clamp(
-          18px,
-          1.7vw,
-          23px
-        );
-
-      line-height: 1.55;
-    }
-
-
-    .mystery {
-
-      margin-top:
-        25px !important;
-
-      font-size:
-        14px !important;
-
-      color:
-        var(--muted) !important;
-    }
-
-
-    .hero-actions {
-
-      display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 12px;
-
-      margin-top: 32px;
-    }
-
-
-    .button {
-
-      display: inline-flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      min-height: 52px;
-
-      padding:
-        0
-        24px;
-
-      border-radius: 999px;
-
-      border: 0;
-
-      cursor: pointer;
-
-      font-size: 14px;
-
-      font-weight: 650;
-
-      transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-    }
-
-
-    .button:hover {
-
-      transform:
-        translateY(-2px);
-    }
-
-
-    .button.primary {
-
-      color: white;
-
-      background:
-
-        linear-gradient(
-          135deg,
-          var(--lavender),
-          var(--lavender-dark)
-        );
-
-      box-shadow:
-
-        0 14px 28px
-        rgba(
-          168,
-          137,
-          208,
-          0.25
-        );
-    }
-
-
-    .button.secondary {
-
-      color:
-        var(--lavender-dark);
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.65
-        );
-
-      border:
-        1px solid
-        rgba(
-          167,
-          137,
-          208,
-          0.45
-        );
-
-      backdrop-filter:
-        blur(8px);
-    }
-
-
-    /* =========================================================
-       PHONE
-       ========================================================= */
-
-    .phone-stage {
-
-      min-height: 760px;
-
-      position: relative;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-    }
-
-
-    .phone-shadow {
-
-      position: absolute;
-
-      width: 290px;
-
-      height: 85px;
-
-      bottom: 60px;
-
-      border-radius: 50%;
-
-      background:
-        rgba(
-          72,
-          52,
-          36,
-          0.16
-        );
-
-      filter:
-        blur(25px);
-
-      animation:
-        shadowPulse
-        5.6s
-        ease-in-out
-        infinite;
-    }
-
-
-    .phone {
-
-      position: relative;
-
-      z-index: 3;
-
-      width: 350px;
-
-      height: 725px;
-
-      padding: 9px;
-
-      border-radius: 52px;
-
-      background: #1f1f1f;
-
-      box-shadow:
-        var(--shadow);
-
-      transform:
-        rotate(4deg);
-
-      animation:
-        phoneFloat
-        5.6s
-        ease-in-out
-        infinite;
-    }
-
-
-    .phone::before {
-
+    .info-card::before {
       content: "";
-
       position: absolute;
-
-      z-index: 20;
-
-      top: 16px;
-
+      top: -15px;
       left: 50%;
-
-      transform:
-        translateX(-50%);
-
-      width: 100px;
-
-      height: 28px;
-
-      border-radius: 18px;
-
-      background: #1f1f1f;
-    }
-
-
-    .screen {
-
-      position: relative;
-
-      width: 100%;
-
-      height: 100%;
-
-      overflow: hidden;
-
-      border-radius: 44px;
-
-      background-color:
-        #f7f3eb;
-
-      background-image:
-
-        radial-gradient(
-          circle,
-          rgba(
-            167,
-            145,
-            117,
-            0.20
-          )
-          1.4px,
-          transparent
-          1.5px
-        );
-
-      background-size:
-        25px 25px;
-    }
-
-
-    .screen-content {
-
-      position: absolute;
-
-      inset: 0;
-
-      display: flex;
-
-      flex-direction: column;
-
-      padding:
-        61px
-        20px
-        20px;
-
+      width: 132px;
+      height: 30px;
+      transform: translateX(-50%) rotate(-2.5deg);
+      background:
+        repeating-linear-gradient(45deg,
+          rgba(255, 255, 255, 0.35) 0 6px,
+          transparent 6px 12px),
+        var(--tape, rgba(246, 195, 210, 0.78));
+      border-radius: 2px;
+      box-shadow: 0 3px 8px rgba(120, 80, 90, 0.08);
+      -webkit-mask: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 4px), transparent 100%);
+              mask: linear-gradient(90deg, transparent 0, #000 4px, #000 calc(100% - 4px), transparent 100%);
       pointer-events: none;
     }
 
 
-    .mini-logo {
-
-      text-align: center;
-
-      font-size: 37px;
-
-      line-height: 1;
-
-      margin-bottom: 7px;
-    }
-
-
     /* =========================================================
-       REAL PINOTE GLITTER FOLDER
-       =========================================================
-
-       This uses the actual glitter-purple texture currently
-       used in the Pinote Base44 app.
-
-       Glitter itself comes from the PNG, NOT CSS dots.
+       ENTRANCE (homepage)
+       A full-screen beige dotted page, like the Pinote app.
+       The glitter folder bounces around like an old DVD
+       screensaver, glides to the middle and stops. The folder
+       is the way in: one click or tap opens Explore.
        ========================================================= */
 
-    .signup-folder-zone {
-
-      position: relative;
-
-      height: 111px;
-
-      margin:
-        0
-        8px
-        2px;
-
+    body.on-entrance {
       overflow: hidden;
     }
 
-
-    .glitter-folder {
-
-      position: absolute;
-
-      width: 68px;
-
-      height: 45px;
-
-      left: 8px;
-
-      top: 8px;
-
-      border-radius:
-        7px
-        10px
-        10px
-        10px;
-
-      background:
-
-        url(
-          "https://media.base44.com/images/public/69b3fa90f586ce5150620167/e6eba321b_generated_image.png"
-        )
-        center
-        /
-        cover
-        no-repeat;
-
-      border:
-        1.5px solid
-        #DDD0F0;
-
-      box-shadow:
-
-        0 9px 19px
-        rgba(
-          108,
-          77,
-          138,
-          0.18
-        );
-
-      animation:
-
-        dvdX
-        4.9s
-        linear
-        infinite
-        alternate,
-
-        dvdY
-        3.5s
-        linear
-        infinite
-        alternate;
+    body.on-entrance header,
+    body.on-entrance .glow,
+    body.on-entrance .sparkle-field {
+      display: none;
     }
 
+    .entrance {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      overflow: hidden;
+      background-color: #EEECE8;
+      background-image: radial-gradient(circle, #CDBFAE 1.4px, transparent 1.6px);
+      background-size: 32px 27px;
+    }
 
-    /* Folder tab */
-
-    .glitter-folder::before {
-
-      content: "";
-
+    /* The folder (a link, so it works with the keyboard too) */
+    .entrance-folder {
       position: absolute;
-
-      top: -8px;
-
       left: 0;
-
-      width: 34px;
-
-      height: 11px;
-
-      border-radius:
-        6px
-        8px
-        0
-        0;
-
-      background:
-        #DDD0F0;
+      top: 0;
+      display: block;
+      padding-top: 20px;              /* room for the folder tab */
+      border-radius: 22px;
+      will-change: transform;
+      -webkit-tap-highlight-color: transparent;
     }
 
-
-    /*
-      IMPORTANT:
-      no fake CSS star / white blob.
-      Glitter comes from the actual PNG.
-    */
-
-    .glitter-folder::after {
-
-      content: none;
+    .entrance-folder.is-settled {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
     }
 
-
-    .folder-land-title {
-
-      text-align: center;
-
-      margin:
-        2px
-        0
-        13px;
-
-      color:
-        var(--lavender-dark);
-
-      font-size: 19px;
-
-      font-weight: 700;
+    .entrance-folder:focus-visible {
+      outline: 3px solid #8667B4;
+      outline-offset: 8px;
     }
 
-
-    /* =========================================================
-       SIGNUP SCREEN
-       ========================================================= */
-
-    .signup-card {
-
-      display: grid;
-
-      gap: 12px;
-
-      padding:
-        19px
-        18px;
-
-      border-radius: 27px;
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.94
-        );
-
-      box-shadow:
-
-        0 8px 25px
-        rgba(
-          85,
-          69,
-          55,
-          0.09
-        );
+    .entrance-folder .big-folder {
+      display: block;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-
-    .field-group {
-
-      display: grid;
-
-      gap: 6px;
+    .entrance-folder:hover .big-folder,
+    .entrance-folder:focus-visible .big-folder {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 26px 40px rgba(112, 83, 141, 0.26);
     }
 
-
-    .field-label {
-
-      color: #656f81;
-
-      font-size: 11px;
-
-      font-weight: 700;
+    .entrance-folder:active .big-folder {
+      transform: scale(0.97);
     }
 
-
-    .fake-input {
-
-      height: 39px;
-
-      display: flex;
-
-      align-items: center;
-
-      padding:
-        0
-        13px;
-
-      border:
-        1.5px solid
-        #dacbea;
-
-      border-radius: 15px;
-
-      background:
-        rgba(
-          250,
-          248,
-          252,
-          0.96
-        );
-
-      color: #c6cbd4;
-
-      font-size: 11px;
-    }
-
-
-    .password-field {
-
-      justify-content:
-        space-between;
-    }
-
-
-    .eye-icon {
-
-      opacity: 0.55;
-
-      font-size: 11px;
-    }
-
-
-    .field-hint {
-
-      color: #c3c8d1;
-
-      font-size: 9px;
-    }
-
-
-    .terms-row {
-
-      display: flex;
-
-      align-items: flex-start;
-
-      gap: 9px;
-
-      color: #707887;
-
-      font-size: 9px;
-
-      line-height: 1.45;
-    }
-
-
-    .terms-row strong {
-
-      color:
-        var(--lavender-dark);
-    }
-
-
-    .fake-checkbox {
-
-      flex:
-        0 0 13px;
-
-      width: 13px;
-
-      height: 13px;
-
-      margin-top: 1px;
-
-      border:
-        1.3px solid
-        #7d7d7d;
-
-      border-radius: 3px;
-    }
-
-
-    .create-account-button {
-
-      height: 42px;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      border-radius: 16px;
-
-      color: white;
-
-      font-size: 12px;
-
-      font-weight: 700;
-
-      background:
-
-        linear-gradient(
-          135deg,
-          #c3a7dc,
-          #b293d2
-        );
-
-      box-shadow:
-
-        0 8px 18px
-        rgba(
-          167,
-          137,
-          208,
-          0.20
-        );
-    }
-
-
-    .or-divider {
-
-      display: grid;
-
-      grid-template-columns:
-        1fr
-        auto
-        1fr;
-
-      align-items: center;
-
-      gap: 10px;
-
-      color: #c7ccd3;
-
-      font-size: 10px;
-    }
-
-
-    .or-divider span {
-
-      height: 1px;
-
-      background: #e6dcef;
-    }
-
-
-    .google-button {
-
-      min-height: 42px;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      gap: 10px;
-
-      border:
-        1.5px solid
-        #ded2eb;
-
-      border-radius: 16px;
-
-      background: white;
-
-      color: #4d5868;
-
-      font-size: 11px;
-
-      font-weight: 650;
-    }
-
-
-    .google-g {
-
-      color: #4285f4;
-
-      font-size: 16px;
-
-      font-weight: 900;
-    }
-
-
-    .signin-text {
-
-      margin-top: 12px;
-
-      text-align: center;
-
-      color: #747d8d;
-
-      font-size: 10px;
-    }
-
-
-    .signin-text strong {
-
-      color:
-        var(--lavender-dark);
-    }
-
-
-    /* =========================================================
-       FLOATING SPARKLES AROUND PHONE
-       ========================================================= */
-
-    .sparkle-outside {
-
+    /* "Click to enter" / "Tap to enter", above the settled folder */
+    .entrance-label {
       position: absolute;
-
-      z-index: 1;
-
-      color:
-        rgba(
-          171,
-          139,
-          206,
-          0.58
-        );
-
-      animation:
-
-        floatSparkle
-        4s
-        ease-in-out
-        infinite;
-    }
-
-
-    .sparkle-outside.one {
-
-      top: 23%;
-
-      left: 5%;
-
-      font-size: 20px;
-    }
-
-
-    .sparkle-outside.two {
-
-      top: 41%;
-
-      right: 3%;
-
-      font-size: 14px;
-
-      animation-delay: 1.2s;
-    }
-
-
-    .sparkle-outside.three {
-
-      bottom: 20%;
-
-      left: 12%;
-
-      font-size: 15px;
-
-      animation-delay: 2s;
-    }
-
-
-    /* =========================================================
-       WHAT IS PINOTE?
-       ========================================================= */
-
-    .teaser {
-
-      position: relative;
-
-      z-index: 2;
-
-      padding:
-        110px
-        7vw;
-    }
-
-
-    .teaser-card {
-
-      max-width: 1080px;
-
-      margin: 0 auto;
-
-      display: grid;
-
-      grid-template-columns:
-        0.85fr
-        1.15fr;
-
-      gap: 45px;
-
-      align-items: center;
-
-      padding:
-        60px
-        7vw;
-
-      border:
-        1px solid
-        rgba(
-          167,
-          137,
-          208,
-          0.15
-        );
-
-      border-radius: 38px;
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.62
-        );
-
-      backdrop-filter:
-        blur(14px);
-
-      box-shadow:
-
-        0 22px 65px
-        rgba(
-          91,
-          72,
-          55,
-          0.08
-        );
-    }
-
-
-    .teaser-folder-area {
-
-      position: relative;
-
-      min-height: 230px;
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-    }
-
-
-    .orbit {
-
-      position: absolute;
-
-      width: 250px;
-
-      height: 70px;
-
-      border:
-        2px solid
-        rgba(
-          167,
-          137,
-          208,
-          0.30
-        );
-
-      border-radius: 50%;
-
-      transform:
-        rotate(-8deg);
-    }
-
-
-    /* =========================================================
-       BIG REAL GLITTER FOLDER
-       ========================================================= */
-
-    .big-folder {
-
-      position: relative;
-
-      width: 180px;
-
-      height: 118px;
-
-      border:
-        1.5px solid
-        #DDD0F0;
-
-      border-radius:
-        16px
-        22px
-        22px
-        22px;
-
-      background:
-
-        url(
-          "https://media.base44.com/images/public/69b3fa90f586ce5150620167/e6eba321b_generated_image.png"
-        )
-        center
-        /
-        cover
-        no-repeat;
-
-      box-shadow:
-
-        0 20px 34px
-        rgba(
-          112,
-          83,
-          141,
-          0.18
-        );
-
-      transform:
-        rotate(6deg);
-
-      animation:
-
-        bigFolderFloat
-        4s
-        ease-in-out
-        infinite;
-    }
-
-
-    .big-folder::before {
-
-      content: "";
-
-      position: absolute;
-
-      top: -20px;
-
-      left: 0;
-
-      width: 76px;
-
-      height: 24px;
-
-      border-radius:
-        12px
-        14px
-        0
-        0;
-
-      background:
-        #DDD0F0;
-    }
-
-
-    .big-folder::after {
-
-      content: none;
-    }
-
-
-    .teaser-copy h2 {
-
-      margin:
-        0
-        0
-        20px;
-
-      color:
-        var(--ink);
-
-      font-size:
-        clamp(
-          38px,
-          4vw,
-          58px
-        );
-
-      font-weight: 700;
-    }
-
-
-    .teaser-copy p {
-
-      max-width: 540px;
-
+      left: 50%;
+      top: calc(50% - 69px - 34px);
       margin: 0;
-
-      color:
-        var(--text);
-
-      font-size: 17px;
-
-      line-height: 1.7;
+      color: #8667B4;
+      font-family: "Sofia", cursive;
+      font-size: clamp(36px, 7vw, 52px);
+      line-height: 1;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -100%) translateY(10px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
     }
 
-
-    .teaser-copy p + p {
-
-      margin-top: 16px;
+    .entrance-label.is-visible {
+      opacity: 1;
+      transform: translate(-50%, -100%);
     }
 
-
-    .coming-line {
-
-      color:
-        var(--lavender-dark)
-        !important;
-
-      font-weight: 700;
-    }
-
-
-    /* =========================================================
-       FOOTER
-       ========================================================= */
-
-    footer {
-
-      position: relative;
-
-      z-index: 2;
-
+    /* Small legal links at the bottom */
+    .entrance-links {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom));
       display: flex;
-
-      justify-content:
-        space-between;
-
-      align-items:
-        flex-end;
-
+      justify-content: center;
       flex-wrap: wrap;
-
-      gap: 30px;
-
-      padding:
-        35px
-        7vw
-        45px;
-
-      color: #837a73;
-
+      gap: 4px 18px;
       font-size: 13px;
     }
 
+    .entrance-links a {
+      padding: 8px 4px;
+      color: #8A7D70;
+    }
 
-    .footer-brand {
-
-      display: grid;
-
-      gap: 8px;
+    .entrance-links a:hover {
+      color: #5F554D;
+      text-decoration: underline;
     }
 
 
-    .footer-logo {
+    /* =========================================================
+       GLITTER FOLDER (real Pinote glitter texture)
+       ========================================================= */
 
-      color:
-        var(--ink);
+    .big-folder {
+      position: relative;
+      width: 180px;
+      height: 118px;
+      border: 1.5px solid #DDD0F0;
+      border-radius: 16px 22px 22px 22px;
+      background:
+        url("https://media.base44.com/images/public/69b3fa90f586ce5150620167/e6eba321b_generated_image.png")
+        center / cover no-repeat;
+      box-shadow: 0 20px 34px rgba(112, 83, 141, 0.20);
+    }
 
-      font-size: 30px;
+    .big-folder::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 0;
+      width: 76px;
+      height: 24px;
+      border-radius: 12px 14px 0 0;
+      background: #DDD0F0;
     }
 
 
-    .footer-links {
+    /* =========================================================
+       HELPERS
+       ========================================================= */
 
-      display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 25px;
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
-
-
-    .footer-links a:hover {
-
-      color:
-        var(--lavender-dark);
-    }
-
 
     /* =========================================================
        PRIVACY / TERMS / SUPPORT PAGES
        ========================================================= */
 
     .info-page {
-
       position: relative;
-
       z-index: 4;
-
       max-width: 940px;
-
       margin: 0 auto;
-
-      padding:
-        50px
-        24px
-        110px;
+      padding: 50px 24px 110px;
     }
-
 
     .back-link {
-
       display: inline-flex;
-
       align-items: center;
-
       gap: 8px;
-
-      margin-bottom: 30px;
-
-      color:
-        var(--lavender-dark);
-
-      font-weight: 650;
+      margin-bottom: 34px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--line);
+      color: var(--lavender-deep);
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.2s ease, transform 0.2s ease;
     }
 
+    .back-link:hover {
+      background: white;
+      transform: translateX(-2px);
+    }
 
     .info-card {
-
-      padding:
-        46px
-        48px;
-
-      border:
-        1px solid
-        rgba(
-          167,
-          137,
-          208,
-          0.14
-        );
-
+      --tape: rgba(236, 211, 159, 0.80);
+      position: relative;
+      padding: 50px 48px 46px;
+      border: 1px solid var(--line);
       border-radius: 30px;
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.90
-        );
-
-      backdrop-filter:
-        blur(12px);
-
-      box-shadow:
-
-        0 20px 55px
-        rgba(
-          82,
-          62,
-          45,
-          0.09
-        );
+      background: rgba(255, 253, 250, 0.93);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
     }
-
 
     .info-card h1 {
-
-      margin:
-        0
-        0
-        8px;
-
-      font-size:
-        clamp(
-          36px,
-          5vw,
-          52px
-        );
+      margin: 0 0 8px;
+      font-size: clamp(36px, 5vw, 52px);
+      letter-spacing: -0.02em;
     }
 
-
     .updated {
-
-      margin:
-        0
-        0
-        30px;
-
-      color:
-        var(--muted);
-
+      margin: 0 0 30px;
+      color: var(--muted);
       font-size: 13px;
     }
 
-
     .draft-notice {
-
       margin-bottom: 30px;
-
-      padding:
-        16px
-        18px;
-
-      border-radius: 15px;
-
-      background:
-        var(--lavender-soft);
-
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(165, 138, 205, 0.22);
+      background: linear-gradient(135deg, var(--lavender-soft), var(--pink-soft));
       color: #70568d;
-
       font-size: 14px;
-
-      font-weight: 650;
-
+      font-weight: 600;
       line-height: 1.5;
     }
 
-
     .info-card h2 {
-
-      margin:
-        34px
-        0
-        10px;
-
+      margin: 34px 0 10px;
       font-size: 20px;
+      letter-spacing: -0.01em;
     }
-
 
     .info-card p,
     .info-card li {
-
-      color:
-        var(--text);
-
+      color: var(--text);
       font-size: 15px;
-
       line-height: 1.75;
     }
 
@@ -1689,115 +562,54 @@
        ========================================================= */
 
     .support-intro {
-
       max-width: 680px;
     }
 
-
     .contact-grid {
-
       display: grid;
-
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(0, 1fr)
-        );
-
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
-
       margin-top: 28px;
     }
 
-
     .contact-card {
-
       padding: 22px;
-
-      border:
-        1px solid
-        rgba(
-          167,
-          137,
-          208,
-          0.18
-        );
-
-      border-radius: 18px;
-
-      background:
-        rgba(
-          247,
-          243,
-          251,
-          0.90
-        );
+      border: 1px solid rgba(165, 138, 205, 0.20);
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(250, 246, 253, 0.95), rgba(253, 241, 245, 0.85));
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
+    .contact-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(165, 138, 205, 0.14);
+    }
 
     .contact-card h3 {
-
-      margin:
-        0
-        0
-        8px;
-
+      margin: 0 0 8px;
       font-size: 16px;
     }
 
-
     .planned-email {
-
-      color:
-        var(--lavender-dark);
-
+      color: var(--lavender-deep);
       font-weight: 700;
-
-      overflow-wrap:
-        anywhere;
+      overflow-wrap: anywhere;
     }
-
 
     .contact-status {
-
-      margin:
-        8px
-        0
-        0 !important;
-
-      color:
-        var(--muted)
-        !important;
-
-      font-size:
-        12px
-        !important;
-
-      font-style:
-        italic;
+      margin: 8px 0 0 !important;
+      color: var(--muted) !important;
+      font-size: 12px !important;
+      font-style: italic;
     }
 
-
     .support-note {
-
       margin-top: 30px;
-
       padding: 17px;
-
-      border-radius: 15px;
-
-      background:
-        rgba(
-          246,
-          239,
-          225,
-          0.80
-        );
-
+      border-radius: 16px;
+      background: rgba(246, 239, 225, 0.85);
       color: #786b5f;
-
       font-size: 13px;
-
       line-height: 1.6;
     }
 
@@ -1806,204 +618,41 @@
        ANIMATIONS
        ========================================================= */
 
-    @keyframes phoneFloat {
-
-      0%,
-      100% {
-
-        transform:
-          translateY(0)
-          rotate(4deg);
-      }
-
-      50% {
-
-        transform:
-          translateY(-18px)
-          rotate(2deg);
-      }
-    }
-
-
-    @keyframes shadowPulse {
-
-      0%,
-      100% {
-
-        transform:
-          scaleX(1);
-
-        opacity: 0.18;
-      }
-
-      50% {
-
-        transform:
-          scaleX(0.84);
-
-        opacity: 0.10;
-      }
-    }
-
-
     @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0.55; }
+      50% { transform: translateY(-12px) rotate(20deg) scale(1.12); opacity: 1; }
+    }
 
-      0%,
-      100% {
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+      50% { opacity: var(--o, 0.7); transform: scale(1) rotate(45deg); }
+    }
 
-        transform:
-          translateY(0)
-          rotate(0deg);
+    @keyframes glitterDrift {
+      from { background-position: 0 0, 0 0, 0 0, 0 0; }
+      to { background-position: 30px -15px, -21px 21px, 12px 24px, -26px -13px; }
+    }
 
-        opacity: 0.40;
-      }
-
-      50% {
-
-        transform:
-          translateY(-14px)
-          rotate(18deg);
-
-        opacity: 0.85;
-      }
+    @keyframes haloSpin {
+      to { transform: rotate(360deg); }
     }
 
 
-    @keyframes dvdX {
 
-      from {
-
-        left: 8px;
-      }
-
-      to {
-
-        left:
-          calc(
-            100% - 76px
-          );
-      }
-    }
-
-
-    @keyframes dvdY {
-
-      from {
-
-        top: 8px;
-      }
-
-      to {
-
-        top:
-          calc(
-            100% - 54px
-          );
-      }
-    }
-
-
-    @keyframes bigFolderFloat {
-
-      0%,
-      100% {
-
-        transform:
-          translateY(0)
-          rotate(6deg);
-      }
-
-      50% {
-
-        transform:
-          translateY(-10px)
-          rotate(3deg);
-      }
-    }
 
 
     /* =========================================================
        TABLET
        ========================================================= */
 
-    @media (
-      max-width: 950px
-    ) {
+    @media (max-width: 950px) {
 
       .nav {
-
         display: none;
       }
 
-
-      .hero {
-
-        grid-template-columns:
-          1fr;
-
-        text-align: center;
-
-        padding-top: 55px;
-
-        gap: 18px;
-      }
-
-
-      .hero-copy {
-
-        margin:
-          0
-          auto;
-      }
-
-
-      .hero-copy > p {
-
-        margin-left:
-          auto;
-
-        margin-right:
-          auto;
-      }
-
-
-      .hero-actions {
-
-        justify-content:
-          center;
-      }
-
-
-      .phone-stage {
-
-        min-height:
-          790px;
-      }
-
-
-      .teaser-card {
-
-        grid-template-columns:
-          1fr;
-
-        text-align: center;
-      }
-
-
-      .teaser-copy p {
-
-        margin-left:
-          auto;
-
-        margin-right:
-          auto;
-      }
-
-
       .contact-grid {
-
-        grid-template-columns:
-          1fr;
+        grid-template-columns: 1fr;
       }
     }
 
@@ -2012,176 +661,54 @@
        MOBILE
        ========================================================= */
 
-    @media (
-      max-width: 560px
-    ) {
+    @media (max-width: 560px) {
 
       header {
-
-        padding:
-          22px
-          20px;
+        padding: 22px 20px;
       }
-
-
-      .site-logo {
-
-        font-size: 34px;
-      }
-
-
-      .hero {
-
-        padding:
-          45px
-          20px
-          75px;
-      }
-
-
-      .hero-title {
-
-        font-size:
-          clamp(
-            72px,
-            22vw,
-            100px
-          );
-      }
-
-
-      .phone-stage {
-
-        min-height:
-          700px;
-      }
-
-
-      .phone {
-
-        width: 315px;
-
-        height: 655px;
-      }
-
-
-      .screen-content {
-
-        padding:
-          56px
-          17px
-          17px;
-      }
-
-
-      .mini-logo {
-
-        font-size: 33px;
-      }
-
-
-      .signup-folder-zone {
-
-        height: 85px;
-      }
-
-
-      .folder-land-title {
-
-        font-size: 16px;
-
-        margin-bottom: 9px;
-      }
-
-
-      .signup-card {
-
-        padding:
-          15px
-          14px;
-
-        gap: 9px;
-      }
-
-
-      .fake-input {
-
-        height: 34px;
-      }
-
-
-      .create-account-button,
-      .google-button {
-
-        height: 37px;
-
-        min-height: 37px;
-      }
-
-
-      .signin-text {
-
-        margin-top: 7px;
-      }
-
-
-      .teaser {
-
-        padding:
-          80px
-          20px;
-      }
-
-
-      .teaser-card {
-
-        padding:
-          42px
-          22px;
-
-        border-radius: 30px;
-      }
-
 
       .big-folder {
-
         width: 150px;
-
         height: 100px;
       }
 
-
-      .orbit {
-
-        width: 215px;
+      .entrance-label {
+        top: calc(50% - 60px - 30px);
       }
-
-
-      footer {
-
-        padding:
-          30px
-          20px
-          40px;
-      }
-
 
       .info-page {
-
-        padding:
-          35px
-          18px
-          80px;
+        padding: 35px 18px 80px;
       }
 
-
       .info-card {
-
-        padding:
-          30px
-          22px;
-
+        padding: 38px 22px 30px;
         border-radius: 24px;
+      }
+    }
+
+
+    /* =========================================================
+       REDUCED MOTION
+       People who turn off animations in their phone/computer
+       settings get a calm, still version of the page.
+       ========================================================= */
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .sparkle-field {
+        display: none;
       }
     }
 
@@ -2200,6 +727,9 @@
 
   <div class="glow two"></div>
 
+  <!-- Twinkling sparkles (filled in by the script at the bottom) -->
+  <div class="sparkle-field" aria-hidden="true"></div>
+
 
   <!-- =======================================================
        HEADER
@@ -2207,45 +737,15 @@
 
   <header>
 
-    <a
-      href="#home"
-      class="
-        site-logo
-        pinote-wordmark
-      "
-    >
-      Pinote
-    </a>
-
-
     <nav class="nav">
-
-      <button
-        type="button"
-        onclick="
-          goHomeAndScroll(
-            'what-is-pinote'
-          )
-        "
-      >
-        What is Pinote?
-      </button>
-
-
-      <button
-        type="button"
-        onclick="
-          goHomeAndScroll(
-            'coming-soon'
-          )
-        "
-      >
-        Coming Soon
-      </button>
-
 
       <a href="#support">
         Support
+      </a>
+
+
+      <a class="nav-play" href="app/#/explore">
+        Open Pinote
       </a>
 
     </nav>
@@ -2255,7 +755,7 @@
 
 
   <!-- =======================================================
-       HOME PAGE
+       HOME PAGE: the folder entrance
        ======================================================= -->
 
   <div
@@ -2266,534 +766,23 @@
     "
   >
 
+    <main class="entrance">
 
-    <main>
+      <h1 class="visually-hidden">Pinote</h1>
 
+      <p class="entrance-label" aria-hidden="true">Click to enter</p>
 
-      <!-- HERO -->
+      <a class="entrance-folder" href="app/#/explore" aria-label="Enter Pinote">
+        <span class="big-folder"></span>
+      </a>
 
-      <section class="hero">
-
-
-        <div class="hero-copy">
-
-
-          <div class="eyebrow">
-
-            <span
-              class="
-                eyebrow-dot
-              "
-            ></span>
-
-            Something new is taking shape
-
-          </div>
-
-
-          <h1
-            class="
-              hero-title
-              pinote-wordmark
-            "
-          >
-            Pinote
-          </h1>
-
-
-          <p>
-
-            A new space for the things
-            you want to keep, return to,
-            and make your own.
-
-          </p>
-
-
-          <p class="mystery">
-
-            We’re not ready to tell you
-            everything just yet.
-
-          </p>
-
-
-          <div class="hero-actions">
-
-
-            <button
-              class="
-                button
-                primary
-              "
-              onclick="
-                goHomeAndScroll(
-                  'coming-soon'
-                )
-              "
-            >
-
-              Coming soon
-
-            </button>
-
-
-            <a
-              class="
-                button
-                secondary
-              "
-              href="#support"
-            >
-
-              Stay curious
-
-            </a>
-
-
-          </div>
-
-
-        </div>
-
-
-
-        <!-- =================================================
-             FLOATING PHONE
-             ================================================= -->
-
-        <div class="phone-stage">
-
-
-          <div
-            class="
-              phone-shadow
-            "
-          ></div>
-
-
-          <div
-            class="
-              sparkle-outside
-              one
-            "
-          >
-            ✦
-          </div>
-
-
-          <div
-            class="
-              sparkle-outside
-              two
-            "
-          >
-            ✧
-          </div>
-
-
-          <div
-            class="
-              sparkle-outside
-              three
-            "
-          >
-            ✦
-          </div>
-
-
-
-          <div class="phone">
-
-
-            <div class="screen">
-
-
-              <div class="screen-content">
-
-
-                <div
-                  class="
-                    mini-logo
-                    pinote-wordmark
-                  "
-                >
-
-                  Pinote
-
-                </div>
-
-
-
-                <!-- REAL GLITTER FOLDER -->
-
-                <div
-                  class="
-                    signup-folder-zone
-                  "
-                >
-
-                  <div
-                    class="
-                      glitter-folder
-                    "
-                  ></div>
-
-                </div>
-
-
-
-                <div
-                  class="
-                    folder-land-title
-                  "
-                >
-
-                  Welcome to Folder Land!
-
-                </div>
-
-
-
-                <!-- SIGNUP CARD -->
-
-                <div class="signup-card">
-
-
-                  <div class="field-group">
-
-
-                    <div class="field-label">
-
-                      Email
-
-                    </div>
-
-
-                    <div class="fake-input">
-
-                      you@example.com
-
-                    </div>
-
-
-                  </div>
-
-
-
-                  <div class="field-group">
-
-
-                    <div class="field-label">
-
-                      Password
-
-                    </div>
-
-
-                    <div
-                      class="
-                        fake-input
-                        password-field
-                      "
-                    >
-
-
-                      <span>
-
-                        ••••••••
-
-                      </span>
-
-
-                      <span class="eye-icon">
-
-                        ◉
-
-                      </span>
-
-
-                    </div>
-
-
-                    <div class="field-hint">
-
-                      At least 8 characters
-
-                    </div>
-
-
-                  </div>
-
-
-
-                  <div class="terms-row">
-
-
-                    <div
-                      class="
-                        fake-checkbox
-                      "
-                    ></div>
-
-
-                    <div>
-
-                      By creating an account,
-                      you agree to the
-
-                      <strong>
-
-                        Terms &amp; Privacy Policy.
-
-                      </strong>
-
-                    </div>
-
-
-                  </div>
-
-
-
-                  <div
-                    class="
-                      create-account-button
-                    "
-                  >
-
-                    Create account
-
-                  </div>
-
-
-
-                  <div class="or-divider">
-
-
-                    <span></span>
-
-
-                    <div>
-
-                      or
-
-                    </div>
-
-
-                    <span></span>
-
-
-                  </div>
-
-
-
-                  <div
-                    class="
-                      google-button
-                    "
-                  >
-
-
-                    <div
-                      class="
-                        google-g
-                      "
-                    >
-
-                      G
-
-                    </div>
-
-
-                    <div>
-
-                      Continue with Google
-
-                    </div>
-
-
-                  </div>
-
-
-                </div>
-
-
-
-                <div class="signin-text">
-
-                  Already have an account?
-
-                  <strong>
-
-                    Sign in
-
-                  </strong>
-
-                </div>
-
-
-              </div>
-
-
-            </div>
-
-
-          </div>
-
-
-        </div>
-
-
-      </section>
-
-
-
-      <!-- =================================================
-           WHAT IS PINOTE?
-           ================================================= -->
-
-      <section
-        id="what-is-pinote"
-        class="teaser"
-      >
-
-
-        <div class="teaser-card">
-
-
-          <div
-            class="
-              teaser-folder-area
-            "
-          >
-
-
-            <div class="orbit"></div>
-
-
-            <div
-              class="
-                big-folder
-              "
-            ></div>
-
-
-          </div>
-
-
-
-          <div class="teaser-copy">
-
-
-            <h2>
-
-              What is Pinote?
-
-            </h2>
-
-
-            <p>
-
-              Something personal,
-              playful, and quietly useful
-              is on its way.
-
-            </p>
-
-
-            <p>
-
-              For now, we're keeping
-              the details tucked away.
-
-            </p>
-
-
-            <p
-              id="coming-soon"
-              class="
-                coming-line
-              "
-            >
-
-              Coming soon.
-
-            </p>
-
-
-          </div>
-
-
-        </div>
-
-
-      </section>
-
+      <nav class="entrance-links" aria-label="Legal and support">
+        <a href="#privacy">Privacy Policy</a>
+        <a href="#terms">Terms of Use</a>
+        <a href="#support">Support</a>
+      </nav>
 
     </main>
-
-
-
-    <!-- HOME FOOTER -->
-
-    <footer>
-
-
-      <div class="footer-brand">
-
-
-        <div
-          class="
-            footer-logo
-            pinote-wordmark
-          "
-        >
-
-          Pinote
-
-        </div>
-
-
-        <div>
-
-          © 2026 Pinote
-
-        </div>
-
-
-      </div>
-
-
-
-      <div class="footer-links">
-
-
-        <a href="#privacy">
-
-          Privacy Policy
-
-        </a>
-
-
-        <a href="#terms">
-
-          Terms of Use
-
-        </a>
-
-
-        <a href="#support">
-
-          Support
-
-        </a>
-
-
-      </div>
-
-
-    </footer>
-
 
   </div>
 
@@ -3807,6 +1796,201 @@
 
 
 </script>
+
+
+
+<!-- =========================================================
+     ENTRANCE
+     The glitter folder drifts and bounces like an old DVD
+     screensaver, at the same easy pace (3 bounces), then
+     glides to the middle and stops. Then "Click to enter" (or "Tap to enter"
+     on touch screens) appears above it. The folder is a link
+     to Explore, so it works while moving and with the keyboard.
+     ========================================================= -->
+
+<script>
+
+  (function () {
+
+    const stage = document.querySelector(".entrance");
+    if (!stage) return;
+
+    const folder = stage.querySelector(".entrance-folder");
+    const label = stage.querySelector(".entrance-label");
+
+    const BOUNCES = 3;          // edges to bounce off before stopping
+    const GLIDE_TIME = 1100;    // milliseconds to glide to the middle
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
+    label.textContent = touchScreen ? "Tap to enter" : "Click to enter";
+
+    let played = false;
+
+    // The homepage shows unless the address points to
+    // another page (#privacy, #terms or #support)
+    function homeIsShowing() {
+      const hash = window.location.hash.replace("#", "").toLowerCase();
+      return !["privacy", "terms", "support"].includes(hash);
+    }
+
+    // Hide the header and background glows while the entrance shows
+    function syncPage() {
+      document.body.classList.toggle("on-entrance", homeIsShowing());
+      if (homeIsShowing() && !played) start();
+    }
+
+    function settle() {
+      folder.style.transform = "";
+      folder.classList.add("is-settled");
+      label.classList.add("is-visible");
+    }
+
+    function easeOut(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function start() {
+
+      played = true;
+
+      try {
+        window.localStorage.setItem("pinoteIntroSeen", "1");
+      } catch (e) {}
+
+      if (reduceMotion) {
+        settle();
+        return;
+      }
+
+      const maxX = Math.max(0, stage.clientWidth - folder.offsetWidth);
+      const maxY = Math.max(0, stage.clientHeight - folder.offsetHeight);
+
+      // A steady, unhurried pace like the old DVD logo:
+      // about a quarter of the screen per second.
+      const speed = Math.min(220, Math.max(110, Math.min(stage.clientWidth, stage.clientHeight) * 0.28));
+      const step = speed / Math.SQRT2;   // the same speed on both axes = a 45° diagonal
+
+      let x = maxX * 0.35;
+      let y = maxY * 0.55;
+      let dx = step;
+      let dy = step;
+      let bounces = 0;
+      let glideFrom = null;
+      let glideStart = 0;
+      let last = null;
+
+      function place(px, py) {
+        folder.style.transform = "translate(" + px.toFixed(1) + "px, " + py.toFixed(1) + "px)";
+      }
+
+      function frame(now) {
+
+        // Seconds since the last frame (capped, so a slow
+        // tab doesn't make the folder jump)
+        const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        if (glideFrom === null) {
+
+          x += dx * dt;
+          y += dy * dt;
+
+          if (x <= 0) { x = 0; dx = step; bounces++; }
+          if (x >= maxX) { x = maxX; dx = -step; bounces++; }
+          if (y <= 0) { y = 0; dy = step; bounces++; }
+          if (y >= maxY) { y = maxY; dy = -step; bounces++; }
+
+          if (bounces >= BOUNCES) {
+            glideFrom = { x: x, y: y };
+            glideStart = now;
+          }
+
+          place(x, y);
+
+        } else {
+
+          const t = Math.min(1, (now - glideStart) / GLIDE_TIME);
+          const e = easeOut(t);
+          place(
+            glideFrom.x + (maxX / 2 - glideFrom.x) * e,
+            glideFrom.y + (maxY / 2 - glideFrom.y) * e
+          );
+          if (t >= 1) {
+            settle();
+            return;
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      place(x, y);
+      requestAnimationFrame(frame);
+    }
+
+    // Coming back from Privacy/Terms/Support: show it already settled
+    window.addEventListener("hashchange", function () {
+      if (homeIsShowing() && played) settle();
+      syncPage();
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", syncPage);
+    } else {
+      syncPage();
+    }
+
+  })();
+
+</script>
+
+
+
+<!-- =========================================================
+     TWINKLING SPARKLES
+     ========================================================= -->
+
+<script>
+
+  (function () {
+
+    const field = document.querySelector(".sparkle-field");
+
+    const reduceMotion =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!field || reduceMotion) return;
+
+    const colors = ["#c9a45c", "#e59ab4", "#a58acd", "#ecd39f", "#f6c3d2"];
+
+    const count = window.innerWidth < 600 ? 14 : 26;
+
+    for (let i = 0; i < count; i++) {
+
+      const star = document.createElement("span");
+
+      star.className = "twinkle";
+
+      star.style.left = Math.random() * 100 + "%";
+      star.style.top = Math.random() * 100 + "%";
+      star.style.color = colors[i % colors.length];
+      star.style.setProperty("--s", (6 + Math.random() * 9).toFixed(1) + "px");
+      star.style.setProperty("--d", (3 + Math.random() * 4).toFixed(2) + "s");
+      star.style.setProperty("--delay", (Math.random() * 6).toFixed(2) + "s");
+      star.style.setProperty("--o", (0.45 + Math.random() * 0.45).toFixed(2));
+
+      field.appendChild(star);
+    }
+
+  })();
+
+</script>
+
+
+
+
 
 
 </body>

@@ -18,7 +18,8 @@ const CHEEKS = function (y) {
 };
 
 // Each pet is drawn in a 64×64 box: head on top, paws at the bottom
-// (the paws hold on to the top edge of the folder).
+// (the paws hold on to the top edge of the folder). The right paw
+// is its own group (pet-paw-r) so it can wave on profiles.
 export const PETS = [
   {
     id: "reindeer", name: "Reindeer",
@@ -30,7 +31,7 @@ export const PETS = [
       '<ellipse cx="32" cy="47" rx="9" ry="7" fill="#E8C59E"/>' +
       EYES(34) + '<circle cx="32" cy="43" r="4.2" fill="#E0404F"/><circle cx="30.6" cy="41.6" r="1.2" fill="#fff" opacity=".8"/>' +
       '<path d="M29 50 q3 2.5 6 0" stroke="' + INK + '" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="17" cy="59" rx="7" ry="4.5" fill="#8A5A35"/><ellipse cx="47" cy="59" rx="7" ry="4.5" fill="#8A5A35"/>'
+      '<g class="pet-paw-l"><ellipse cx="17" cy="59" rx="7" ry="4.5" fill="#8A5A35"/></g><g class="pet-paw-r"><ellipse cx="47" cy="59" rx="7" ry="4.5" fill="#8A5A35"/></g>'
   },
   {
     id: "santa", name: "Santa",
@@ -44,7 +45,7 @@ export const PETS = [
       '<path d="M17 40 Q19 61 32 62 Q45 61 47 40 Q40 49 32 48 Q24 49 17 40Z" fill="#fff" stroke="#E8DCD0"/>' +
       '<circle cx="32" cy="41.5" r="2.4" fill="#F2A99A"/>' +
       '<path d="M25 45.5 q7 -5 7 -1 q0 -4 7 1 q-7 3 -14 0z" fill="#fff" stroke="#E8DCD0"/>' +
-      '<ellipse cx="13" cy="58" rx="7" ry="5" fill="#E0404F"/><ellipse cx="51" cy="58" rx="7" ry="5" fill="#E0404F"/>'
+      '<g class="pet-paw-l"><ellipse cx="13" cy="58" rx="7" ry="5" fill="#E0404F"/></g><g class="pet-paw-r"><ellipse cx="51" cy="58" rx="7" ry="5" fill="#E0404F"/></g>'
   },
   {
     id: "snowman", name: "Snowman",
@@ -57,7 +58,7 @@ export const PETS = [
       '<path d="M32 39 L42 41 L32 43 Z" fill="#F0913A"/>' + CHEEKS(42) +
       '<g fill="#3B3B44"><circle cx="27" cy="47" r="1"/><circle cx="30" cy="48.5" r="1"/><circle cx="34" cy="48.5" r="1"/><circle cx="37" cy="47" r="1"/></g>' +
       '<path d="M16 52 Q32 60 48 52 L48 57 Q32 64 16 57 Z" fill="#6DB475"/>' +
-      '<ellipse cx="13" cy="59" rx="6.5" ry="4.5" fill="#E0404F"/><ellipse cx="51" cy="59" rx="6.5" ry="4.5" fill="#E0404F"/>'
+      '<g class="pet-paw-l"><ellipse cx="13" cy="59" rx="6.5" ry="4.5" fill="#E0404F"/></g><g class="pet-paw-r"><ellipse cx="51" cy="59" rx="6.5" ry="4.5" fill="#E0404F"/></g>'
   },
   {
     id: "penguin", name: "Penguin",
@@ -69,7 +70,7 @@ export const PETS = [
       '<path d="M28.5 41 L35.5 41 L32 45.5 Z" fill="#F0913A"/>' +
       '<path d="M14 34 Q16 14 32 14 Q48 14 50 34" stroke="#F7A8C0" stroke-width="3" fill="none"/>' +
       '<circle cx="14.5" cy="36" r="6" fill="#F9C6CF" stroke="#F28CA8"/><circle cx="49.5" cy="36" r="6" fill="#F9C6CF" stroke="#F28CA8"/>' +
-      '<ellipse cx="15" cy="59" rx="7" ry="4.5" fill="#2F3440"/><ellipse cx="49" cy="59" rx="7" ry="4.5" fill="#2F3440"/>'
+      '<g class="pet-paw-l"><ellipse cx="15" cy="59" rx="7" ry="4.5" fill="#2F3440"/></g><g class="pet-paw-r"><ellipse cx="49" cy="59" rx="7" ry="4.5" fill="#2F3440"/></g>'
   },
   {
     id: "cat", name: "Sleepy cat",
@@ -84,8 +85,8 @@ export const PETS = [
       '<path d="M30.5 42 l1.5 1.5 1.5-1.5" stroke="' + INK + '" stroke-width="1.4" fill="none"/>' +
       '<path d="M13 42 h7 M13 45 l7 -1 M51 42 h-7 M51 45 l-7 -1" stroke="#C98A55" stroke-width="1"/>' +
       '<text x="48" y="14" font-family="Georgia" font-size="10" font-weight="700" fill="#8E6FC0">z</text>' +
-      '<ellipse cx="17" cy="58" rx="7.5" ry="5" fill="#F5C28E"/><ellipse cx="47" cy="58" rx="7.5" ry="5" fill="#F5C28E"/>' +
-      '<path d="M15 56 v3 M19 56 v3 M45 56 v3 M49 56 v3" stroke="#E3A167" stroke-width="1"/>'
+      '<g class="pet-paw-l"><ellipse cx="17" cy="58" rx="7.5" ry="5" fill="#F5C28E"/><path d="M15 56 v3 M19 56 v3" stroke="#E3A167" stroke-width="1"/></g>' +
+      '<g class="pet-paw-r"><ellipse cx="47" cy="58" rx="7.5" ry="5" fill="#F5C28E"/><path d="M45 56 v3 M49 56 v3" stroke="#E3A167" stroke-width="1"/></g>'
   },
   {
     id: "bunny", name: "Bunny",
@@ -99,7 +100,7 @@ export const PETS = [
       EYES(38) + CHEEKS(44) +
       '<path d="M30 43 h4 l-2 2.2 z" fill="#F28CA8"/>' +
       '<path d="M32 45 v2 M32 47 q-2 2 -4 1 M32 47 q2 2 4 1" stroke="' + INK + '" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="17" cy="59" rx="7" ry="4.8" fill="#fff" stroke="#EADCE3"/><ellipse cx="47" cy="59" rx="7" ry="4.8" fill="#fff" stroke="#EADCE3"/>'
+      '<g class="pet-paw-l"><ellipse cx="17" cy="59" rx="7" ry="4.8" fill="#fff" stroke="#EADCE3"/></g><g class="pet-paw-r"><ellipse cx="47" cy="59" rx="7" ry="4.8" fill="#fff" stroke="#EADCE3"/></g>'
   }
 ];
 
@@ -165,7 +166,7 @@ function reduced() {
 function allowedNow() {
   if (getPet() === "none") return false;
   if (document.hidden) return false;
-  if (/^#\/games/.test(location.hash)) return false;
+  if (/^#\/(games|tutorial)/.test(location.hash)) return false;
   if (document.querySelector("#modal-root .modal")) return false;
   if (noteEl) return false;
   return true;
@@ -304,4 +305,63 @@ export function peekNow() {
   hide(true);
   closeNote();
   setTimeout(show, 50);
+}
+
+
+/* ---------- Pet in the profile banner ----------
+   Sits just right of the username. Waves hello, breathes a little,
+   and now and then walks back and forth in its own small strip
+   (so it never covers the name or the buttons). Owners and
+   visitors see the same pet. */
+
+// whose: "Your" or "@emma’s" (read out by screen readers)
+export function bannerPetHTML(petId, whose) {
+  const pet = PETS.find(function (p) { return p.id === petId; });
+  if (!pet) return "";
+  return '<span class="banner-pet' + (reduced() ? " is-calm" : "") + '" data-banner-pet>' +
+    '<span class="banner-pet-walker" role="img" aria-label="' + esc(whose + " pet: " + pet.name) + '">' +
+      '<span class="banner-pet-body">' + petSVG(pet, 44) + "</span>" +
+    "</span>" +
+  "</span>";
+}
+
+// Starts the wave and the little walks. Returns a stop function.
+export function mountBannerPet(root) {
+  const el = root && root.querySelector("[data-banner-pet]");
+  if (!el) return function () {};
+  const walker = el.querySelector(".banner-pet-walker");
+  let timers = [];
+  let x = 0;
+
+  const later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+
+  const wave = function () {
+    el.classList.remove("is-waving");
+    void el.offsetWidth;            // restart the animation
+    el.classList.add("is-waving");
+    later(1700, function () { el.classList.remove("is-waving"); });
+  };
+
+  wave();
+  if (reduced()) return function () { timers.forEach(clearTimeout); };
+
+  const walk = function () {
+    const room = Math.max(0, el.clientWidth - walker.offsetWidth);
+    let target = Math.round(Math.random() * room);
+    if (Math.abs(target - x) < room / 3) target = x < room / 2 ? room : 0;
+    el.classList.toggle("faces-left", target < x);
+    el.classList.add("is-walking");
+    walker.style.transform = "translateX(" + target + "px)";
+    x = target;
+    later(2300, function () {
+      el.classList.remove("is-walking");
+      if (Math.random() < 0.5) wave();
+      later(5000 + Math.random() * 7000, walk);
+    });
+  };
+
+  later(4000 + Math.random() * 3000, walk);
+  el.addEventListener("click", wave);
+
+  return function () { timers.forEach(clearTimeout); };
 }

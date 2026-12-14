@@ -3,8 +3,11 @@
    name → color → emoji → Public or Private. */
 
 import { CONFIG } from "../config.js";
-import { getMyFolders, createFolder, isPlus, folderCounts, getSession, getProfileEmoji, setProfileEmoji } from "../store.js";
+import { getMyFolders, getSharedFolders, getInvitations, getNotifications, markNotificationsRead, acceptInvitation, declineInvitation, sharingReady, createFolder, isPlus, isGuest, folderCounts, getSession, getProfileEmoji, setProfileEmoji } from "../store.js";
+import { openFolderMenu, onLongPress } from "../share.js";
 import { esc, btn, iconBtn, icon, folderCard, openModal, closeModal, toast } from "../ui.js";
+import { getPet, bannerPetHTML, mountBannerPet } from "../pet.js";
+import { guestNoteHTML, guestPromptHTML, mountGuestPrompt } from "../guest.js";
 
 const COLORS = ["pink", "yellow", "mint", "lavender", "sky", "peach"];
 const GLITTER = ["glitter-silver", "glitter-pink", "glitter-purple", "glitter-mint", "glitter-gold", "glitter-blue"];
@@ -101,9 +104,15 @@ function openEmojiPicker(onPick) {
   });
 }
 
-export async function render() {
+export async function render(params, query) {
 
   const folders = await getMyFolders();
+  const sharing = sharingReady();
+  const shared = sharing ? await getSharedFolders() : [];
+  let invitations = sharing ? await getInvitations() : [];
+  let replies = sharing ? await getNotifications() : [];
+  const unreadReplies = replies.filter(function (r) { return !r.read; }).length;
+  const bellCount = invitations.length + unreadReplies;
   const counts = folderCounts();
   const session = getSession();
   const pinoteCount = folders.reduce(function (sum, f) { return sum + f.count; }, 0);
@@ -116,13 +125,18 @@ export async function render() {
       "</div>" +
       '<div class="who">' +
         avatarButton(getProfileEmoji()) +
-        '<span class="handle">@' + esc(session.username) + "</span>" +
+        '<div class="who-row">' +
+          '<span class="handle">' + (isGuest() ? "Guest" : "@" + esc(session.username)) + "</span>" +
+          '<span class="banner-pet-strip">' + bannerPetHTML(getPet(), "Your") + "</span>" +
+        "</div>" +
       "</div>" +
       '<div class="stats-right">' +
         '<span class="stat"><strong>' + esc(counts.folders) + "</strong>folders</span>" +
         '<span class="stat"><strong>' + esc(pinoteCount) + "</strong>pinotes</span>" +
       "</div>" +
     "</section>" +
+    guestNoteHTML() +
+    guestPromptHTML() +
 
     '<div class="search-row">' +
       '<label class="search">' +
@@ -130,7 +144,10 @@ export async function render() {
         '<span class="visually-hidden">Search your folders</span>' +
         '<input type="search" placeholder="Search" data-search autocomplete="off" />' +
       "</label>" +
-      iconBtn("bell", "Notifications", { variant: "grey", attrs: "data-bell" }) +
+      '<span class="bell-wrap">' +
+        iconBtn("bell", bellCount ? "Notifications: " + bellCount + " new" : "Notifications", { variant: "grey", attrs: "data-bell" }) +
+        (bellCount ? '<span class="bell-badge" aria-hidden="true">' + esc(bellCount) + "</span>" : "") +
+      "</span>" +
     "</div>" +
 
     (!isPlus() && counts.folders > counts.limit
@@ -142,9 +159,29 @@ export async function render() {
         '<span class="plus-circle">' + icon("plus") + "</span>" +
       "</button>" +
       folders.map(function (f) {
-        return '<div data-folder-name="' + esc(f.title.toLowerCase()) + '">' + folderCard(f) + "</div>";
+        if (!sharing) return '<div data-folder-name="' + esc(f.title.toLowerCase()) + '">' + folderCard(f) + "</div>";
+        const n = f.count + (f.count === 1 ? " pinote" : " pinotes");
+        return '<div class="fcard-wrap" data-folder-name="' + esc(f.title.toLowerCase()) + '" data-folder-id="' + esc(f.id) + '">' +
+          folderCard(f, f.memberCount ? { foot: "👥 Shared · " + n } : {}) +
+          '<button type="button" class="fcard-more" data-folder-more aria-label="More options for ' + esc(f.title) + '">' + icon("more") + "</button>" +
+        "</div>";
       }).join("") +
     "</div>" +
+
+    (sharing
+      ? '<section class="shared-with-me" aria-labelledby="shared-title">' +
+          '<h2 class="section-title" id="shared-title">Shared with me</h2>' +
+          (shared.length
+            ? '<div class="folder-grid">' +
+                shared.map(function (f) {
+                  return '<div class="fcard-wrap" data-folder-name="' + esc(f.title.toLowerCase()) + '" data-shared-id="' + esc(f.id) + '">' +
+                    folderCard(f, { foot: "by @" + f.owner.username }) +
+                  "</div>";
+                }).join("") +
+              "</div>"
+            : '<p class="empty shared-empty">When someone shares a folder with you, it shows up here.</p>') +
+        "</section>"
+      : "") +
     '<p class="empty" data-no-results hidden style="margin-top:16px">No folders match your search.</p>';
 
   return {
@@ -178,14 +215,108 @@ export async function render() {
         });
       });
 
-      root.querySelector("[data-bell]").addEventListener("click", function () {
+      // Notifications: folder invitations to accept or decline
+      const refresh = function () { window.dispatchEvent(new HashChangeEvent("hashchange")); };
+      const inviteHTML = function (inv) {
+        return '<li class="invite" data-invite="' + esc(inv.folderId) + '">' +
+          '<span class="invite-folder c-' + esc(inv.color || "lavender") + '" aria-hidden="true">' + esc(inv.emoji || "📁") + "</span>" +
+          '<div class="invite-text">' +
+            "<p><strong>@" + esc(inv.from) + "</strong> invited you to edit <strong>" + esc(inv.title) + "</strong></p>" +
+            '<div class="invite-actions">' +
+              btn("Decline", { small: true, variant: "secondary", attrs: "data-decline" }) +
+              btn("Accept", { small: true, attrs: "data-accept" }) +
+            "</div>" +
+          "</div>" +
+        "</li>";
+      };
+      // Replies to invitations you sent
+      const replyHTML = function (r) {
+        const accepted = r.kind === "invite_accepted";
+        return '<li class="invite invite--reply' + (r.read ? "" : " is-new") + '">' +
+          '<span class="invite-folder c-' + esc(r.color || "lavender") + '" aria-hidden="true">' + esc(r.emoji || "📁") + "</span>" +
+          '<div class="invite-text">' +
+            "<p><strong>@" + esc(r.from) + "</strong> " + (accepted ? "accepted" : "declined") +
+              " your invitation to <strong>" + esc(r.title) + "</strong>" +
+              (accepted ? " ✦ They can edit it now." : ".") + "</p>" +
+            (r.read ? "" : '<span class="invite-new">New</span>') +
+          "</div>" +
+        "</li>";
+      };
+      const bellBody = function () {
+        if (!invitations.length && !replies.length) return "<p>No notifications yet.</p>";
+        return (invitations.length
+            ? '<ul class="invite-list" data-invites>' + invitations.map(inviteHTML).join("") + "</ul>" +
+              '<p class="form-error" data-error role="alert"></p>'
+            : "") +
+          (replies.length
+            ? (invitations.length ? '<h3 class="invite-heading">Earlier</h3>' : "") +
+              '<ul class="invite-list">' + replies.map(replyHTML).join("") + "</ul>"
+            : "");
+      };
+      const openBell = function () {
+        if (replies.some(function (r) { return !r.read; })) {
+          markNotificationsRead().catch(function () {});
+        }
         openModal({
           title: "Notifications",
-          body: '<p>No notifications yet.</p>'
+          body: bellBody(),
+          onMount: function (dialog) {
+            const error = dialog.querySelector("[data-error]");
+            dialog.querySelectorAll("[data-invite]").forEach(function (li) {
+              const inv = invitations.find(function (i) { return i.folderId === li.dataset.invite; });
+              const done = function (message) {
+                invitations = invitations.filter(function (i) { return i !== inv; });
+                li.remove();
+                toast(message);
+                if (!invitations.length) {
+                  const list = dialog.querySelector("[data-invites]");
+                  if (replies.length) list.remove();
+                  else list.outerHTML = "<p>No notifications yet.</p>";
+                  const heading = dialog.querySelector(".invite-heading");
+                  if (heading) heading.remove();
+                }
+              };
+              li.querySelector("[data-accept]").addEventListener("click", async function (e) {
+                e.currentTarget.disabled = true;
+                try {
+                  await acceptInvitation(inv.folderId);
+                  done("You joined “" + inv.title + "” ✦ It’s under Shared with me.");
+                } catch (err) {
+                  error.textContent = err.message || "Couldn’t accept. Please try again.";
+                  e.currentTarget.disabled = false;
+                }
+              });
+              li.querySelector("[data-decline]").addEventListener("click", async function (e) {
+                e.currentTarget.disabled = true;
+                try {
+                  await declineInvitation(inv.folderId);
+                  done("Invitation declined.");
+                } catch (err) {
+                  error.textContent = "Couldn’t decline. Please try again.";
+                  e.currentTarget.disabled = false;
+                }
+              });
+            });
+          }
         });
-      });
+        // Show the new state (Shared with me, badge) once the pop-up closes
+        if (sharing) {
+          const root2 = document.getElementById("modal-root");
+          const watcher = new MutationObserver(function () {
+            if (!root2.firstChild) { watcher.disconnect(); refresh(); }
+          });
+          watcher.observe(root2, { childList: true });
+        }
+      };
+      root.querySelector("[data-bell]").addEventListener("click", openBell);
+      if (query && query.get("notifications")) {
+        history.replaceState(null, "", "#/folders");
+        openBell();
+      }
 
-      root.querySelector("[data-new-folder]").addEventListener("click", function () {
+      mountGuestPrompt(root);
+
+      const newFolder = function () {
         if (!isPlus() && folderCounts().folders >= CONFIG.limits.freeFolders) {
           openModal({
             title: "You’ve used your 3 free folders",
@@ -199,16 +330,68 @@ export async function render() {
           return;
         }
         createFolderFlow();
-      });
+      };
+
+      root.querySelector("[data-new-folder]").addEventListener("click", newFolder);
+
+      // Your folders: ⋯ button or press and hold → Open / Share / Who has access
+      if (sharing) {
+        const refresh = function () { window.dispatchEvent(new HashChangeEvent("hashchange")); };
+        root.querySelectorAll("[data-folder-id]").forEach(function (wrap) {
+          const folder = folders.find(function (f) { return f.id === wrap.dataset.folderId; });
+          const open = function () { openFolderMenu(folder, { onChange: refresh }); };
+          wrap.querySelector("[data-folder-more]").addEventListener("click", open);
+          onLongPress(wrap.querySelector(".fcard"), open);
+        });
+        root.querySelectorAll("[data-shared-id]").forEach(function (wrap) {
+          const folder = shared.find(function (f) { return f.id === wrap.dataset.sharedId; });
+          onLongPress(wrap.querySelector(".fcard"), function () { openFolderMenu(folder, { onChange: refresh }); });
+        });
+      }
+
+      // "Make my own folder" from the intro game opens the steps right away
+      if (query && query.get("new")) {
+        history.replaceState(null, "", "#/folders");
+        newFolder();
+      }
+
+      // New invitations and replies show up without reloading (every 15 s)
+      let poll = null;
+      if (sharing) {
+        poll = setInterval(async function () {
+          if (document.hidden || document.querySelector(".modal")) return;
+          try {
+            const now = await getInvitations();
+            const nowReplies = await getNotifications();
+            const key = function (list) { return list.map(function (i) { return i.folderId; }).join(","); };
+            const unread = function (list) { return list.filter(function (r) { return !r.read; }).map(function (r) { return r.id; }).join(","); };
+            if (key(now) !== key(invitations) || unread(nowReplies) !== unread(replies)) refresh();
+          } catch (err) {}
+        }, 15000);
+      }
+
+      // The pet waves (and sometimes walks) next to your name
+      const stopPet = mountBannerPet(root);
+      return function () {
+        if (poll) clearInterval(poll);
+        if (typeof stopPet === "function") stopPet();
+      };
     }
   };
 }
 
 
-/* ---------- Create folder (4 steps) ---------- */
+/* ---------- Create folder (4 steps) ----------
+   Also used by the intro game (practice mode):
+   opts.chips: name suggestions, opts.onCreate(draft): what to do
+   instead of saving a real folder. */
 
-function createFolderFlow() {
+export function createFolderFlow(opts) {
 
+  const o = opts || {};
+  const chips = o.chips || NAME_CHIPS;
+  // Guests (no account yet) can only make private folders
+  const canPublic = !isGuest() && !o.practice;
   const draft = { title: "", color: "lavender", emoji: "", visibility: "private" };
   let step = 1;
 
@@ -232,7 +415,7 @@ function createFolderFlow() {
         '<label class="visually-hidden" for="folder-name">Folder name</label>' +
         '<input id="folder-name" class="text-input" placeholder="Type here..." maxlength="60" value="' + esc(draft.title) + '" autofocus />' +
         '<div class="chips">' +
-          NAME_CHIPS.map(function (c) {
+          chips.map(function (c) {
             return '<button type="button" class="chip chip--' + c.tone + '" data-chip="' + esc(c.label) + '">' + esc(c.label) + "</button>";
           }).join("") +
         "</div>" +
@@ -267,7 +450,7 @@ function createFolderFlow() {
         preview() +
         '<div class="modal-actions">' +
           btn("Back", { variant: "secondary", attrs: "data-back" }) +
-          btn(draft.emoji ? "Next" : "Skip", { attrs: "data-next" }) +
+          btn(o.practice ? "Create folder" : draft.emoji ? "Next" : "Skip", { attrs: "data-next" }) +
         "</div>";
     }
 
@@ -276,7 +459,9 @@ function createFolderFlow() {
       body =
         '<div class="choice-list" role="radiogroup" aria-label="Who can see this folder">' +
           choice("private", "🔒 Private", "Only you can see this folder.") +
-          choice("public", "🌍 Public", "People can find it on your profile.") +
+          (canPublic
+            ? choice("public", "🌍 Public", "People can find it on your profile.")
+            : choice("public", "🌍 Public", o.practice ? "Not in practice mode." : "Needs a free account. Coming soon.", true)) +
         "</div>" +
         '<p class="form-error" data-error role="alert"></p>' +
         '<div class="modal-actions">' +
@@ -303,8 +488,8 @@ function createFolderFlow() {
       "</span>";
   };
 
-  const choice = function (value, label, hint) {
-    return '<button type="button" role="radio" class="choice" aria-checked="' + (draft.visibility === value) + '" data-visibility="' + value + '">' +
+  const choice = function (value, label, hint, disabled) {
+    return '<button type="button" role="radio" class="choice" aria-checked="' + (draft.visibility === value) + '" data-visibility="' + value + '"' + (disabled ? " disabled" : "") + ">" +
       "<span><strong>" + esc(label) + "</strong><span>" + esc(hint) + "</span></span></button>";
   };
 
@@ -369,11 +554,20 @@ function createFolderFlow() {
           dialog.querySelectorAll("[data-emoji]").forEach(function (x) {
             x.setAttribute("aria-checked", String(x.dataset.emoji === draft.emoji));
           });
-          next.querySelector("span:last-child").textContent = draft.emoji ? "Next" : "Skip";
+          if (!o.practice) next.querySelector("span:last-child").textContent = draft.emoji ? "Next" : "Skip";
           refreshPreview(dialog);
         });
       });
-      next.addEventListener("click", function () { step = 4; show(); });
+      next.addEventListener("click", function () {
+        // Practice (Hawaii game): the folder appears right after the emoji
+        if (o.practice && o.onCreate) {
+          closeModal();
+          o.onCreate(Object.assign({}, draft));
+          return;
+        }
+        step = 4;
+        show();
+      });
     }
 
     if (step === 4) {
@@ -386,6 +580,11 @@ function createFolderFlow() {
         });
       });
       next.addEventListener("click", async function () {
+        if (o.onCreate) {
+          closeModal();
+          o.onCreate(Object.assign({}, draft));
+          return;
+        }
         try {
           const id = await createFolder(draft);
           closeModal();

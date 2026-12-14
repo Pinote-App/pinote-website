@@ -12,7 +12,11 @@
    is the database (see pinote-app/docs/schema-proposal.md).
    ========================================================= */
 
-import { CONFIG } from "./config.js";
+import { CONFIG, DEMO_MODE } from "./config.js";
+import { supabase, cloudUser, cloudProfile, cloudPlus, refreshProfile } from "./cloud.js";
+
+// Real accounts (Supabase) whenever config.js has the Supabase settings
+const CLOUD = !DEMO_MODE;
 
 const STORAGE_KEY = "pinoteDemoV1";
 
@@ -28,10 +32,10 @@ export class AccessError extends Error {
 /* ---------- Sample content (demo only) ---------- */
 
 const PROFILES = {
-  pinote: { id: "pinote", username: "pinote", display: "Pinote", official: true },
-  emma: { id: "emma", username: "emma", display: "Emma (sample)" },
-  mila: { id: "mila", username: "mila.reads", display: "Mila (sample)" },
-  partner: { id: "partner", username: "sample.partner", display: "Sample partner" }
+  pinote: { id: "pinote", username: "pinote", display: "Pinote", official: true, pet: "reindeer", emoji: "✦", followers: 128, following: 3 },
+  emma: { id: "emma", username: "emma", display: "Emma (sample)", pet: "cat", emoji: "🌷", followers: 42, following: 18 },
+  mila: { id: "mila", username: "mila.reads", display: "Mila (sample)", pet: "bunny", emoji: "📚", followers: 27, following: 31 },
+  partner: { id: "partner", username: "sample.partner", display: "Sample partner", pet: "penguin", emoji: "🤝", followers: 5, following: 0 }
 };
 
 const SAMPLE_FOLDERS = [
@@ -180,10 +184,65 @@ function loadLocal() {
 
 let local = loadLocal();
 
+// Can this browser keep things after a reload? (Some private or
+// locked-down browsers can't.) Only then do we say "Saved on this device".
+const STORAGE_OK = (function () {
+  try {
+    localStorage.setItem("pinoteStorageTest", "1");
+    const ok = localStorage.getItem("pinoteStorageTest") === "1";
+    localStorage.removeItem("pinoteStorageTest");
+    return ok;
+  } catch (e) {
+    return false;
+  }
+})();
+
+let lastSaveWorked = STORAGE_OK;
+
 function saveLocal() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
-  } catch (e) {}
+    lastSaveWorked = STORAGE_OK;
+  } catch (e) {
+    lastSaveWorked = false;
+  }
+}
+
+export function savedOnDevice() {
+  return lastSaveWorked;
+}
+
+
+/* ---------- Guest workspace ----------
+   Until sign-up is connected, everyone is a guest: folders and
+   pinotes are private drafts kept in this browser only.
+   When sign-up is ready, guestDrafts() is what gets copied into
+   the new account (see README). */
+
+export function isGuest() {
+  return DEMO_MODE;
+}
+
+// Turn this on only when creating an account really works
+export function signupReady() {
+  return false;
+}
+
+export function hasGuestDrafts() {
+  return local.folders.length > 0;
+}
+
+export function guestDrafts() {
+  return { folders: local.folders.slice(), pinotes: local.pinotes.slice() };
+}
+
+export function guestPromptDismissed() {
+  return Boolean(local.guestPromptDismissed);
+}
+
+export function dismissGuestPrompt() {
+  local.guestPromptDismissed = true;
+  saveLocal();
 }
 
 function newId(prefix) {
@@ -194,15 +253,32 @@ function newId(prefix) {
 /* ---------- Session and Plus status ---------- */
 
 export function getSession() {
+  if (CLOUD) {
+    const user = cloudUser();
+    const profile = cloudProfile();
+    return { userId: user ? user.id : null, username: profile && profile.username ? profile.username : "", demo: false };
+  }
   return { userId: "me", username: "you", demo: true };
 }
 
 // Your profile emoji ("" = not chosen yet, shows the smiley outline)
 export function getProfileEmoji() {
+  if (CLOUD) {
+    const profile = cloudProfile();
+    return (profile && profile.avatar_emoji) || "";
+  }
   return local.profileEmoji || "";
 }
 
 export function setProfileEmoji(emoji) {
+  if (CLOUD) {
+    const profile = cloudProfile();
+    if (profile) profile.avatar_emoji = emoji || null;
+    supabase().then(function (sb) {
+      return sb.from("profiles").update({ avatar_emoji: emoji || null }).eq("id", profile.id);
+    }).catch(function () {});
+    return;
+  }
   local.profileEmoji = emoji || "";
   saveLocal();
 }
@@ -211,6 +287,7 @@ export function setProfileEmoji(emoji) {
 // (in Supabase this becomes the is_plus() database function,
 // fed only by the payment provider's webhook).
 export function isPlus() {
+  if (CLOUD) return cloudPlus();
   return Boolean(local.plus);
 }
 
@@ -284,13 +361,33 @@ export async function getExplore() {
   };
 }
 
+// Someone's profile (banner + their public folders)
+export async function getProfile(id) {
+  const p = PROFILES[id];
+  if (!p) throw new AccessError("not_found");
+  const folders = SAMPLE_FOLDERS.filter(function (f) { return f.owner === id && f.visibility === "public"; }).map(card);
+  return {
+    profile: { id: p.id, username: p.username, display: p.display, pet: p.pet || "none", emoji: p.emoji || "", followers: p.followers || 0, following: p.following || 0 },
+    folders: folders
+  };
+}
+
 export async function getMyFolders() {
+  if (CLOUD) return cloudMyFolders();
   return local.folders.slice().sort(byCreated).map(card);
 }
 
 // Folder card info is always readable (title, cover, lock),
 // but the contents follow the access rules.
+// Sample folders/pinotes (Explore, profiles) open for everyone,
+// signed in or not; they never come from the database.
+export function isSampleId(id) {
+  return SAMPLE_FOLDERS.some(function (f) { return f.id === id; }) ||
+    SAMPLE_PINOTES.some(function (p) { return p.id === id; });
+}
+
 export async function getFolder(id) {
+  if (CLOUD && !isSampleId(id)) return cloudGetFolder(id);
   const folder = allFolders().find(function (f) { return f.id === id; });
   if (!folder) throw new AccessError("not_found");
 
@@ -324,6 +421,8 @@ function pinoteSummary(p, index, folderInfo) {
 
 export async function getPinote(id) {
 
+  if (CLOUD && !isSampleId(id)) return cloudGetPinote(id);
+
   const p = SAMPLE_PINOTES.concat(local.pinotes).find(function (n) { return n.id === id; });
   if (!p) throw new AccessError("not_found");
 
@@ -345,6 +444,8 @@ export async function getPinote(id) {
 }
 
 export async function createFolder(data) {
+
+  if (CLOUD) return cloudCreateFolder(data);
 
   if (!isPlus() && local.folders.length >= CONFIG.limits.freeFolders) {
     throw new AccessError("limit");
@@ -376,6 +477,8 @@ export async function createFolder(data) {
 
 export async function createPinote(folderId) {
 
+  if (CLOUD) return cloudCreatePinote(folderId);
+
   const { folder, pinotes } = await getFolder(folderId);
 
   if (!folder.isMine) throw new AccessError("not_found");
@@ -397,6 +500,8 @@ export async function createPinote(folderId) {
 
 export async function updatePinote(id, changes) {
 
+  if (CLOUD) return cloudUpdatePinote(id, changes);
+
   const p = local.pinotes.find(function (n) { return n.id === id; });
   if (!p) throw new AccessError("not_found");
 
@@ -416,7 +521,7 @@ export async function updatePinote(id, changes) {
 
 export function folderCounts() {
   return {
-    folders: local.folders.length,
+    folders: CLOUD ? cloudOwnFolderCount : local.folders.length,
     limit: CONFIG.limits.freeFolders
   };
 }
@@ -429,3 +534,341 @@ function textOf(html) {
   div.innerHTML = html.replace(/<\/(p|li|h\d)>/g, "</$1> ");
   return (div.textContent || "").replace(/\s+/g, " ").trim();
 }
+
+
+/* =========================================================
+   REAL ACCOUNTS (Supabase)
+   The database decides everything (Row Level Security +
+   triggers). These functions only ask and translate the
+   answers for the screens.
+   ========================================================= */
+
+let cloudOwnFolderCount = 0;
+
+function me() {
+  const user = cloudUser();
+  if (!user) throw new AccessError("signed_out");
+  return user.id;
+}
+
+// Database messages → the error codes the screens already know
+function cloudError(error) {
+  const msg = String((error && error.message) || "");
+  let code = "error";
+  if (/Free accounts have 3 folders|Free folders hold 3/.test(msg)) code = "limit";
+  else if (/locked/i.test(msg)) code = "locked";
+  else if (/Pinote Plus/.test(msg)) code = "plus_required";
+  else if (error && error.code === "42501") code = "not_allowed";
+  const e = new AccessError(code);
+  e.message = msg || "Something went wrong.";
+  return e;
+}
+
+function personOf(row) {
+  if (!row) return { id: "", username: "", display: "" };
+  return { id: row.id, username: row.username || "", display: row.display_name || "", emoji: row.avatar_emoji || "" };
+}
+
+function countOf(embedded) {
+  return embedded && embedded[0] ? embedded[0].count : 0;
+}
+
+function cloudCard(row, opts) {
+  const o = opts || {};
+  const mine = row.owner_id === cloudUser().id;
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description || "",
+    color: row.color,
+    emoji: row.emoji || "",
+    cover: null,
+    visibility: row.visibility,
+    requiresPlus: row.requires_plus,
+    curated: false,
+    owner: mine ? { id: row.owner_id, username: (cloudProfile() || {}).username || "" } : personOf(row.owner),
+    isMine: mine,
+    isMember: Boolean(o.member),
+    memberCount: countOf(row.folder_members),
+    count: countOf(row.pinotes),
+    lockedForMe: row.requires_plus && !cloudPlus() && !mine && !o.member,
+    overLimit: Boolean(o.overLimit)
+  };
+}
+
+async function cloudMyFolders() {
+  const sb = await supabase();
+  const { data, error } = await sb.from("folders")
+    .select("*, pinotes(count), folder_members(count)")
+    .eq("owner_id", me())
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) throw cloudError(error);
+  cloudOwnFolderCount = data.length;
+  const plus = cloudPlus();
+  return data.map(function (row, i) {
+    return cloudCard(row, { overLimit: !plus && i >= CONFIG.limits.freeFolders });
+  });
+}
+
+// Folders other people shared with you ("Shared with me")
+export async function getSharedFolders() {
+  if (!CLOUD) return [];
+  const sb = await supabase();
+  const { data: rows, error } = await sb.from("folder_members").select("folder_id").eq("user_id", me()).eq("status", "accepted");
+  if (error) throw cloudError(error);
+  if (!rows.length) return [];
+  const { data, error: err2 } = await sb.from("folders")
+    .select("*, pinotes(count), owner:profiles!folders_owner_id_fkey(id, username, display_name, avatar_emoji)")
+    .in("id", rows.map(function (r) { return r.folder_id; }))
+    .order("updated_at", { ascending: false });
+  if (err2) throw cloudError(err2);
+  return data.map(function (row) { return cloudCard(row, { member: true }); });
+}
+
+async function cloudGetFolder(id) {
+  const sb = await supabase();
+  const uid = me();
+
+  const { data: row, error } = await sb.from("folders")
+    .select("*, pinotes(count), owner:profiles!folders_owner_id_fkey(id, username, display_name, avatar_emoji)")
+    .eq("id", id)
+    .maybeSingle();
+  if (error && error.code !== "22P02") throw cloudError(error);   // 22P02: not a valid id
+  if (!row) throw new AccessError("not_found");
+
+  // Who has access (only the owner and members can read this list)
+  const { data: memberRows } = await sb.from("folder_members")
+    .select("user_id, role, status, created_at, member:profiles!folder_members_user_id_fkey(id, username, display_name, avatar_emoji)")
+    .eq("folder_id", row.parent_id || row.id)
+    .order("created_at", { ascending: true });
+  // Everyone listed (owner's view includes pending invitations)
+  const people = (memberRows || []).map(function (m) {
+    return { id: m.user_id, role: m.role, status: m.status, since: m.created_at, person: personOf(m.member) };
+  });
+  const members = people.filter(function (m) { return m.status === "accepted"; });
+  const invited = people.filter(function (m) { return m.status === "invited"; });
+
+  const mine = row.owner_id === uid;
+  const member = members.some(function (m) { return m.id === uid; });
+  const info = cloudCard(row, { member: member });
+  info.canEdit = mine || member;
+  info.isTopLevel = !row.parent_id;
+
+  if (row.requires_plus && !cloudPlus() && !info.canEdit) throw new AccessError("plus_required", info);
+
+  const { data: notes, error: err2 } = await sb.from("pinotes")
+    .select("id, title, content_text, paper_style, created_at, updated_at, created_by, updated_by")
+    .eq("folder_id", id)
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (err2) throw cloudError(err2);
+
+  // Names for "added by / edited by" in shared folders
+  const names = {};
+  names[row.owner_id] = mine ? { username: (cloudProfile() || {}).username } : personOf(row.owner);
+  people.forEach(function (m) { names[m.id] = m.person; });
+
+  const plus = cloudPlus();
+  const pinotes = notes.map(function (p, index) {
+    return {
+      id: p.id,
+      title: p.title || "Untitled",
+      preview: p.content_text || "",
+      paper: p.paper_style,
+      updated: p.updated_at,
+      isMine: info.canEdit,
+      locked: mine && (info.overLimit || (!plus && index >= CONFIG.limits.freePinotesPerFolder)),
+      addedBy: names[p.created_by] ? names[p.created_by].username : "",
+      editedBy: names[p.updated_by] ? names[p.updated_by].username : ""
+    };
+  });
+
+  return { folder: info, pinotes: pinotes, members: members, invited: mine ? invited : [] };
+}
+
+async function cloudGetPinote(id) {
+  const sb = await supabase();
+  me();
+  const { data: p, error } = await sb.from("pinotes")
+    .select("id, folder_id, title, content_text, paper_style, updated_at, updated_by")
+    .eq("id", id)
+    .maybeSingle();
+  if (error && error.code !== "22P02") throw cloudError(error);
+  if (!p) throw new AccessError("not_found");
+
+  const { folder, pinotes } = await cloudGetFolder(p.folder_id);
+  const summary = pinotes.find(function (n) { return n.id === id; }) || {};
+
+  return {
+    id: p.id,
+    title: p.title || "",
+    html: null,
+    text: p.content_text || "",
+    paper: p.paper_style,
+    updated: p.updated_at,
+    folder: folder,
+    isMine: folder.canEdit,
+    locked: Boolean(summary.locked),
+    editedBy: summary.editedBy || ""
+  };
+}
+
+async function cloudCreateFolder(data) {
+  const sb = await supabase();
+  me();
+  const title = String(data.title || "").trim().slice(0, 60);
+  if (!title) throw new Error("A folder needs a name.");
+  const { data: row, error } = await sb.from("folders").insert({
+    title: title,
+    color: data.color || "lavender",
+    emoji: data.emoji || null,
+    visibility: data.visibility === "public" ? "public" : "private"
+  }).select("id").single();
+  if (error) throw cloudError(error);
+  cloudOwnFolderCount += 1;
+  return row.id;
+}
+
+async function cloudCreatePinote(folderId) {
+  const sb = await supabase();
+  me();
+  const { data: row, error } = await sb.from("pinotes")
+    .insert({ folder_id: folderId, title: "", content_text: "" })
+    .select("id").single();
+  if (error) throw cloudError(error);
+  return row.id;
+}
+
+async function cloudUpdatePinote(id, changes) {
+  const sb = await supabase();
+  me();
+  const patch = {};
+  if ("title" in changes) patch.title = String(changes.title).slice(0, 120);
+  if ("text" in changes) patch.content_text = String(changes.text).slice(0, 20000);
+  if ("paper" in changes) patch.paper_style = changes.paper === "white" ? "white" : "original";
+  const { data, error } = await sb.from("pinotes").update(patch).eq("id", id).select("updated_at");
+  if (error) throw cloudError(error);
+  if (!data || !data.length) throw new AccessError("not_allowed");
+  return data[0].updated_at;
+}
+
+
+/* ---------- Folder sharing ---------- */
+
+// The account that matches a username (shown before you confirm)
+export async function findUser(username) {
+  const sb = await supabase();
+  const uid = me();
+  const name = String(username || "").trim().replace(/^@/, "").toLowerCase();
+  if (!/^[a-z0-9._]{3,30}$/.test(name)) return null;
+  const { data, error } = await sb.from("profiles")
+    .select("id, username, display_name, avatar_emoji")
+    .eq("username", name)
+    .not("onboarding_completed_at", "is", null)
+    .maybeSingle();
+  if (error) throw cloudError(error);
+  if (!data) return null;
+  const person = personOf(data);
+  person.isMe = data.id === uid;
+  return person;
+}
+
+// Share a folder you own with an existing username (Can edit)
+export async function shareFolder(folderId, username) {
+  const sb = await supabase();
+  me();
+  const { data, error } = await sb.rpc("share_folder", {
+    target_folder: folderId,
+    member_username: String(username || "").trim().replace(/^@/, "")
+  });
+  if (error) {
+    const e = cloudError(error);
+    e.message = String(error.message || "Couldn’t share the folder.");
+    throw e;
+  }
+  return data;
+}
+
+// Owner removes someone, or a member removes themselves (leave)
+export async function removeMember(folderId, userId) {
+  const sb = await supabase();
+  me();
+  const { data, error } = await sb.from("folder_members")
+    .delete()
+    .eq("folder_id", folderId)
+    .eq("user_id", userId)
+    .select("user_id");
+  if (error) throw cloudError(error);
+  if (!data || !data.length) throw new AccessError("not_allowed");
+}
+
+export async function leaveFolder(folderId) {
+  return removeMember(folderId, me());
+}
+
+
+/* ---------- Invitations (the bell) ---------- */
+
+// Folders people invited you to, waiting for Accept / Decline
+export async function getInvitations() {
+  if (!CLOUD || !cloudUser()) return [];
+  const sb = await supabase();
+  const { data, error } = await sb.rpc("my_invitations");
+  if (error) throw cloudError(error);
+  return (data || []).map(function (r) {
+    return {
+      folderId: r.folder_id,
+      title: r.folder_title,
+      emoji: r.folder_emoji || "",
+      color: r.folder_color,
+      from: r.invited_by_username,
+      fromEmoji: r.invited_by_emoji || "",
+      at: r.invited_at
+    };
+  });
+}
+
+// Replies to invitations you sent: "@x accepted / declined …"
+export async function getNotifications() {
+  if (!CLOUD || !cloudUser()) return [];
+  const sb = await supabase();
+  const { data, error } = await sb.rpc("my_notifications");
+  if (error) throw cloudError(error);
+  return (data || []).map(function (r) {
+    return {
+      id: r.id,
+      kind: r.kind,
+      folderId: r.folder_id,
+      title: r.folder_title,
+      emoji: r.folder_emoji || "",
+      color: r.folder_color,
+      from: r.actor_username,
+      at: r.created_at,
+      read: !!r.is_read
+    };
+  });
+}
+
+export async function markNotificationsRead() {
+  if (!CLOUD || !cloudUser()) return;
+  const sb = await supabase();
+  await sb.rpc("mark_notifications_read");
+}
+
+export async function acceptInvitation(folderId) {
+  const sb = await supabase();
+  me();
+  const { error } = await sb.rpc("accept_invitation", { target_folder: folderId });
+  if (error) throw cloudError(error);
+}
+
+export async function declineInvitation(folderId) {
+  return removeMember(folderId, me());
+}
+
+export function sharingReady() {
+  return CLOUD;
+}
+
+export { refreshProfile };

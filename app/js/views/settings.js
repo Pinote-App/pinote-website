@@ -4,6 +4,7 @@
 import { CONFIG, DEMO_MODE } from "../config.js";
 import { isPlus, setDemoPlus, resetDemo, getSession } from "../store.js";
 import { esc, icon, toast, btn } from "../ui.js";
+import { signOut, cloudUser } from "../cloud.js";
 import { CURSORS, cursorImage, getCursor, setCursor } from "../cursor.js";
 import { PETS, petSVG, getPet, setPet, peekNow } from "../pet.js";
 
@@ -101,11 +102,22 @@ export async function render() {
 
       "<div>" +
         section("Account",
-          row("at", "Username", "@" + session.username + " · " + soon) +
-          row("text", "Display name", soon) +
-          row("block", "Blocked users", soon) +
-          row("logout", "Log out", soon) +
-          row("trash", "Delete my account", soon)) +
+          (DEMO_MODE
+            ? row("at", "Username", "@" + session.username + " · " + soon) +
+              row("text", "Display name", soon) +
+              row("block", "Blocked users", soon) +
+              row("logout", "Log out", soon) +
+              row("trash", "Delete my account", soon)
+            : row("at", "Username", "@" + session.username + (cloudUser() && cloudUser().email ? " · " + cloudUser().email : "")) +
+              row("text", "Display name", "Coming soon") +
+              row("block", "Blocked users", "Coming soon") +
+              "<li>" +
+                '<button type="button" class="row-link" data-signout style="border:0;background:none;padding:0;cursor:pointer;text-align:left">' +
+                  '<span class="row-icon">' + icon("logout") + "</span>" +
+                  '<span class="row-text">Log out</span>' +
+                "</button>" +
+              "</li>" +
+              row("trash", "Delete my account", "Coming soon"))) +
 
         section("Pinote Plus",
           linkRow("star", plus ? "Manage Pinote Plus" : "See Pinote Plus", "#/plus", false)) +
@@ -159,6 +171,15 @@ export async function render() {
           toast("Cursor: " + chosen.name);
         });
       });
+
+      const out = root.querySelector("[data-signout]");
+      if (out) {
+        out.addEventListener("click", async function () {
+          await signOut();
+          toast("Logged out");
+          location.hash = "#/signin";
+        });
+      }
 
       const toggle = root.querySelector("[data-demo-plus]");
       if (toggle) {

@@ -35,6 +35,11 @@ export const CONFIG = {
     trialDays: null       // e.g. 7
   },
 
+  // Saved with each account when the Terms are accepted at sign-up.
+  // Which Terms/Privacy version counts as "v1" is still open (N2):
+  // change this label when the final Terms are published.
+  termsVersion: "2026-12-draft",
+
   limits: {
     freeFolders: 3,
     freePinotesPerFolder: 3

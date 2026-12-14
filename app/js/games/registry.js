@@ -1,4 +1,4 @@
-/* All the games in "Games to take a break" (Explore).
+/* The games in the Games folder (Explore → Games to take a break).
    To add a game: make a file in js/games/ with html() and
    mount(root) → stop function, then add it to this list. */
 
@@ -19,32 +19,11 @@ export const GAMES = [
     }
   },
   {
-    id: "sticker-drawer",
-    title: "Sticker Drawer",
-    blurb: "Dig through a messy drawer to find three stickers in time.",
-    preview: PREVIEWS.stickers,
-    load: function () { return import("./sticker-drawer.js"); }
-  },
-  {
     id: "sandwich",
     title: "Sandwich Stack",
     blurb: "Help the folder buddy build a sandwich. Dodge the gross stuff!",
     preview: PREVIEWS.sandwich,
     load: function () { return import("./sandwich.js"); }
-  },
-  {
-    id: "folder-shuffle",
-    title: "Folder Shuffle",
-    blurb: "Sort sliding pinotes into the right folders before they pile up.",
-    preview: PREVIEWS.shuffle,
-    load: function () { return import("./folder-shuffle.js"); }
-  },
-  {
-    id: "desk-detective",
-    title: "Desk Detective",
-    blurb: "Follow handwritten clues to find a missing pinote on a tiny desk.",
-    preview: PREVIEWS.detective,
-    load: function () { return import("./desk-detective.js"); }
   }
 ];
 

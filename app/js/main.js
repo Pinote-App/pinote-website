@@ -4,7 +4,8 @@
    ========================================================= */
 
 import { DEMO_MODE } from "./config.js";
-import { isPlus } from "./store.js";
+import { initCloud, signedIn, onboarded } from "./cloud.js";
+import { isPlus, isSampleId } from "./store.js";
 import { closeModal } from "./ui.js";
 import { applyCursor, getCursor } from "./cursor.js";
 
@@ -23,6 +24,9 @@ const ROUTES = [
   { pattern: /^\/settings$/, tab: "settings", load: function () { return import("./views/settings.js"); } },
   { pattern: /^\/games$/, tab: "explore", load: function () { return import("./views/games.js"); } },
   { pattern: /^\/games\/([^/]+)$/, keys: ["id"], tab: "explore", load: function () { return import("./views/games.js"); } },
+  { pattern: /^\/(signin|signup|welcome)$/, keys: ["mode"], tab: null, open: true, load: function () { return import("./views/auth.js"); } },
+  { pattern: /^\/tutorial$/, tab: null, load: function () { return import("./views/tutorial.js"); } },
+  { pattern: /^\/u\/([^/]+)$/, keys: ["id"], tab: null, load: function () { return import("./views/profile.js"); } },
   { pattern: /^\/folder\/([^/]+)$/, keys: ["id"], tab: null, load: function () { return import("./views/folder.js"); } },
   { pattern: /^\/pinote\/([^/]+)$/, keys: ["id"], tab: null, load: function () { return import("./views/pinote.js"); } }
 ];
@@ -52,6 +56,21 @@ async function route() {
   if (!match) {
     location.replace("#/folders");
     return;
+  }
+
+  // Real accounts: your folders need you to be signed in.
+  // Explore, games and the intro game stay open to everyone.
+  if (!DEMO_MODE && !match.open) {
+    const needsAccount = ["folders", "plus", "settings"].indexOf(match.tab) !== -1 ||
+      (/^\/(folder|pinote)\//.test(path) && !isSampleId(params.id));
+    if (needsAccount && !signedIn()) {
+      location.replace("#/signin?next=" + encodeURIComponent(hash));
+      return;
+    }
+    if (needsAccount && !onboarded()) {
+      location.replace("#/welcome?next=" + encodeURIComponent(hash));
+      return;
+    }
   }
 
   const thisRender = ++renderCount;
@@ -113,5 +132,22 @@ document.querySelectorAll("[data-demo-badge]").forEach(function (el) {
   el.hidden = !DEMO_MODE;
 });
 
-updateWordmark();
-route();
+async function start() {
+  if (!DEMO_MODE) {
+    try {
+      // Sign-in state first, so the right page shows at once
+      await initCloud(function () {
+        updateWordmark();
+        route();
+      });
+    } catch (err) {
+      console.error(err);
+      view.innerHTML = '<div class="empty" style="margin-top:20px">Can’t reach Pinote right now. Check your internet connection and reload.</div>';
+      return;
+    }
+  }
+  updateWordmark();
+  route();
+}
+
+start();

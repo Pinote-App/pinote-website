@@ -2,7 +2,13 @@
    Your own pinotes can be edited (simple text for now; the rich
    text editor with highlights comes next). Others are read-only. */
 
-import { getPinote, updatePinote, isPlus, AccessError } from "../store.js";
+import { getPinote, updatePinote, isPlus, isGuest, savedOnDevice, AccessError } from "../store.js";
+
+// Guests keep drafts in this browser; real accounts save to Pinote
+function savedLabel() {
+  if (!isGuest()) return "Saved ✓";
+  return savedOnDevice() ? "Saved on this device" : "Not saved: this browser can’t keep it";
+}
 import { esc, btn, iconBtn, formatDate, openPlusLockModal, toast } from "../ui.js";
 
 export async function render(params) {
@@ -71,13 +77,16 @@ export async function renderPaper(id, opts) {
         back +
         titleHTML +
         '<span class="paper-date" data-date>' + esc(formatDate(p.updated)) + "</span>" +
+        (p.folder && (p.folder.memberCount || p.folder.isMember) && p.editedBy
+          ? '<span class="paper-edited-by">Last edited by @' + esc(p.editedBy) + "</span>"
+          : "") +
       "</header>" +
       (p.locked ? '<p class="test-mode-note" style="margin:12px">🔒 This pinote is locked because it’s over the free limit. Pinote Plus unlocks it again.</p>' : "") +
       '<div class="paper-body">' + body + "</div>" +
     "</article>" +
     (editable
       ? '<div class="paper-tools">' +
-          '<span class="save-state" aria-live="polite" data-save-state>Saved in this browser</span>' +
+          '<span class="save-state" aria-live="polite" data-save-state>' + esc(savedLabel()) + "</span>" +
           btn(p.paper === "white" ? "Original paper" : "White paper" + (isPlus() ? "" : " (Plus)"), {
             small: true, variant: "secondary", attrs: "data-paper-style"
           }) +
@@ -124,10 +133,14 @@ export function mountPaper(paperEl, id) {
     timer = setTimeout(async function () {
       try {
         const updated = await updatePinote(id, { title: title.value, text: text.value });
-        state.textContent = "Saved in this browser";
+        state.textContent = savedLabel();
         date.textContent = formatDate(updated);
       } catch (err) {
-        state.textContent = "Couldn’t save. Please try again.";
+        state.textContent = err.code === "not_allowed" || err.code === "not_found"
+          ? "Couldn’t save: you no longer have access to this folder."
+          : err.code === "locked"
+            ? "Couldn’t save: this pinote is locked."
+            : "Couldn’t save. Please try again.";
       }
     }, 450);
   };

@@ -2022,3 +2022,1111 @@ html[data-cursor] .game-stage.is-playing * {
   border-color: var(--lavender);
   background: var(--lavender-soft);
 }
+
+
+/* =========================================================
+   HOW PINOTE WORKS (? button + Hawaii intro game)
+   ========================================================= */
+
+.help-btn {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid #d4c5e8;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--lavender-deep);
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.help-btn:hover {
+  background: var(--lavender-soft);
+}
+
+.help-btn:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 2px;
+}
+
+.tut-offer-pic {
+  margin: 0 0 4px;
+  font-size: 30px;
+  text-align: center;
+}
+
+.tut-sub {
+  margin: -6px 4px 0;
+}
+
+.tut {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.tut-chat-box {
+  position: sticky;
+  top: calc(var(--topbar) + 12px);
+  padding: 14px;
+  border: 1.5px solid #e6dccd;
+  border-radius: 22px;
+  background: #fffdf8;
+}
+
+.tut-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.tut-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: tut-in 0.35s ease both;
+}
+
+.tut-face {
+  flex: 0 0 auto;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tut-bubble {
+  padding: 9px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fdecf0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.tut-msg--dad .tut-bubble {
+  background: #e9f0f9;
+}
+
+.tut-bubble strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: #8a6a4c;
+}
+
+.tut-desk {
+  min-height: 260px;
+  padding: 16px 18px 20px;
+  border: 2px dashed #d9cbb8;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.tut-desk-label {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f6e7b8;
+  color: #7a5c2c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tut-step {
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tut-folder-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-paper);
+  font-size: 22px;
+}
+
+.tut-empty {
+  margin: 0;
+}
+
+.tut-paper {
+  max-width: 560px;
+}
+
+.tut-finish {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1.5px solid #ecd78c;
+  border-radius: 20px;
+  background: #fdf7e6;
+}
+
+.tut-finish h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-paper);
+}
+
+.tut-finish p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Chat header */
+.tut-chat-head {
+  margin: -2px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a6a4c;
+}
+
+/* "…" while Mom or Dad is typing */
+.tut-dots {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px 0;
+}
+
+.tut-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b9a48c;
+  animation: tut-dot 1s ease-in-out infinite;
+}
+
+.tut-dots i:nth-child(2) { animation-delay: 0.15s; }
+.tut-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes tut-dot {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Ready-made choices under each request */
+.tut-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tut-chip {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1.5px solid #d4c5e8;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lavender-deep);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tut-chip[aria-pressed="true"] {
+  border-color: var(--lavender-deep);
+  background: var(--lavender-deep);
+  color: #fff;
+}
+
+.tut-chip[aria-pressed="true"]::after {
+  content: " ✓";
+}
+
+.tut-chip--own {
+  border-style: dashed;
+  color: #7a6a5c;
+}
+
+.tut-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tut-chips-label {
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* The practice folder card, its ⋯ menu and the people it's shared with */
+.tut-folder-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tut-folder-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.tut-folder-btn .fcard {
+  width: 170px;
+  height: 116px;
+}
+
+.tut-folder-btn:hover .fcard {
+  transform: translateY(-2px);
+}
+
+.tut-folder-btn:focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+.tut-folder-wrap .icon-btn {
+  margin-top: 14px;
+}
+
+.tut-hint {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fbf6fd;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.tut-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+
+.tut-people li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tut-access {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e9f7f2;
+  color: #2f7a5c;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* Keeps scrolled-to things clear of the top bar and the phone tab bar */
+.tut-band,
+.tut-folder-btn {
+  scroll-margin-top: calc(var(--topbar) + 12px);
+  scroll-margin-bottom: calc(var(--tabbar) + 90px + env(safe-area-inset-bottom));
+}
+
+/* Compact colored folder header inside the open folder */
+.tut-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 10px;
+  padding: 8px 10px 8px 12px;
+  border: 2px solid var(--tab, #a88bcc);
+  border-radius: 0 16px 16px 16px;
+  background: var(--fill, #eee5f4);
+}
+
+.tut-band::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -14px;
+  width: 38%;
+  height: 16px;
+  border-radius: 12px 14px 0 0;
+  background: var(--tab, #a88bcc);
+}
+
+.tut-band-glitter {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 14px 14px 14px;
+  background: var(--glitter-img) center / cover;
+}
+
+.tut-band > *:not(.tut-band-glitter) {
+  position: relative;
+}
+
+.tut-band-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-paper);
+  font-size: 19px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.tut-band-title span {
+  margin-right: 4px;
+}
+
+.tut-going {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+button.pcard {
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tut-menu {
+  display: grid;
+  gap: 8px;
+}
+
+/* Share sheet */
+.tut-people-pick {
+  display: grid;
+  gap: 8px;
+}
+
+.tut-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1.5px solid #e6dccd;
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tut-person[aria-pressed="true"] {
+  border-color: var(--lavender-deep);
+  background: #f6f0fc;
+}
+
+.tut-person-face {
+  font-size: 24px;
+}
+
+.tut-person-name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.tut-person-name small {
+  display: block;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.tut-person-check {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #d4c5e8;
+  border-radius: 50%;
+  color: transparent;
+}
+
+.tut-person[aria-pressed="true"] .tut-person-check {
+  border-color: var(--lavender-deep);
+  background: var(--lavender-deep);
+  color: #fff;
+}
+
+.tut-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tut-link {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #e6dccd;
+  border-radius: 999px;
+  background: #faf7f2;
+  font: inherit;
+  font-size: 13px;
+}
+
+.tut-link:disabled {
+  opacity: 0.6;
+}
+
+@keyframes tut-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .tut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tut-chat-box {
+    position: static;
+  }
+  /* A fixed height, so new messages never push the practice space down */
+  .tut-chat {
+    height: 170px;
+    max-height: none;
+  }
+}
+
+
+/* =========================================================
+   GUEST WORKSPACE (no accounts yet)
+   ========================================================= */
+
+.guest-note {
+  margin: 10px 4px 0;
+  color: #8a6a4c;
+  font-size: 13px;
+}
+
+.guest-note::before {
+  content: "✦ ";
+  color: var(--lavender);
+}
+
+.guest-note--warn {
+  color: #a5463c;
+}
+
+.guest-prompt {
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  border: 1.5px solid #dccdee;
+  border-radius: 18px;
+  background: #fbf6fd;
+}
+
+.guest-prompt-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.guest-prompt-text {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.guest-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.choice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   PROFILES: pet next to the name, visitor profiles, Games folder
+   ========================================================= */
+
+.who-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* An empty space on the left keeps the name centered under the emoji */
+.who-row::before {
+  content: "";
+  flex: 0 0 92px;
+}
+
+.banner-pet-strip {
+  flex: 0 0 92px;
+}
+
+.banner-pet {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+}
+
+.banner-pet-walker {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 44px;
+  height: 44px;
+  transition: transform 2.2s ease-in-out;
+}
+
+.banner-pet-body {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: pet-breathe 3.2s ease-in-out infinite;
+}
+
+.banner-pet-body svg {
+  display: block;
+}
+
+.banner-pet.faces-left .banner-pet-body svg {
+  transform: scaleX(-1);
+}
+
+.banner-pet.is-walking .banner-pet-body {
+  animation: pet-hop 0.38s ease-in-out infinite;
+}
+
+.banner-pet .pet-paw-r {
+  transform-box: fill-box;
+  transform-origin: 30% 90%;
+}
+
+.banner-pet.is-waving .pet-paw-r {
+  animation: pet-wave 1.6s ease-in-out;
+}
+
+/* Reduced motion: no walking or bobbing, the paw just stays raised */
+.banner-pet.is-calm .banner-pet-body {
+  animation: none;
+}
+
+.banner-pet.is-calm .pet-paw-r {
+  animation: none;
+  transform: translate(-2px, -12px) rotate(-18deg);
+}
+
+@keyframes pet-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.02, 1.04); }
+}
+
+@keyframes pet-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pet-wave {
+  0%, 100% { transform: none; }
+  15%, 85% { transform: translate(-2px, -14px) rotate(-22deg); }
+  30%, 60% { transform: translate(-2px, -14px) rotate(14deg); }
+  45%, 75% { transform: translate(-2px, -14px) rotate(-22deg); }
+}
+
+.avatar-btn--static,
+.avatar-btn--static:hover {
+  cursor: default;
+  background: none;
+  transform: none;
+}
+
+.pill-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.profile-folders-title {
+  margin: 22px 4px 4px;
+}
+
+.games-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+  .who-row::before {
+    display: none;
+  }
+  .banner-pet-strip {
+    flex-basis: 58px;
+  }
+  /* Long usernames: the middle shrinks (name gets "…"), stats stay whole */
+  .profile-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 16px 14px;
+  }
+  .profile-card .who,
+  .who-row {
+    min-width: 0;
+  }
+  .profile-card .handle {
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+  .profile-card .stat {
+    font-size: 13px;
+  }
+  .profile-card .stat strong {
+    margin-right: 4px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-pet-walker {
+    transition: none;
+  }
+  .tut-msg,
+  .tut-dots i {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   ACCOUNTS: sign in, create account, choose username
+   ========================================================= */
+
+.auth {
+  max-width: 420px;
+  margin: 24px auto 40px;
+  padding: 26px 24px 22px;
+}
+
+.auth h1 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.auth-brand {
+  margin: 0 0 4px;
+  color: var(--lavender-deep);
+  font-family: "Sofia", cursive;
+  font-size: 28px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.auth-form .hint {
+  margin: -4px 0 4px;
+}
+
+.auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 6px 0 2px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.auth-terms input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--lavender);
+}
+
+.auth-terms a,
+.auth-switch a {
+  color: var(--lavender-deep);
+  font-weight: 600;
+}
+
+.auth-note {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lavender-soft);
+  font-size: 14px;
+}
+
+.auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lavender-deep);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   FOLDER SHARING
+   ========================================================= */
+
+/* Your folder cards get a ⋯ button (also: press and hold) */
+.fcard-wrap {
+  position: relative;
+}
+
+.fcard-more {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.fcard-more svg {
+  width: 20px;
+  height: 20px;
+}
+
+.fcard-more:hover,
+.fcard-more:focus-visible {
+  background: white;
+}
+
+/* Keeps long-press from selecting text or opening the image menu */
+.fcard-wrap .fcard {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+[data-folder-id] .fcard-foot {
+  padding-right: 34px;
+}
+
+.shared-with-me {
+  margin-top: 34px;
+}
+
+.shared-empty {
+  margin-top: 6px;
+}
+
+/* Row under the folder title: who it's shared with + buttons */
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.share-row-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.share-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Share dialog */
+.share-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.share-input > span {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.share-input .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-status {
+  margin: 10px 2px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.share-people {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.share-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--divider);
+  border-radius: 14px;
+  background: white;
+}
+
+.share-people--match .share-person {
+  border-color: var(--lavender);
+  background: var(--lavender-soft);
+}
+
+.share-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 20px;
+}
+
+.share-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.share-who span {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.share-badge {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--lavender-soft);
+  color: var(--lavender-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.share-access {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.share-access legend {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.share-access-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--lavender);
+  border-radius: 14px;
+  background: var(--lavender-soft);
+  font-size: 14px;
+}
+
+.share-access-option input {
+  margin-top: 2px;
+  accent-color: var(--lavender);
+}
+
+.share-access-option strong {
+  display: block;
+}
+
+.share-later {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.paper-edited-by {
+  align-self: flex-end;
+  padding-bottom: 4px;
+  color: #a57f58;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+
+/* ---------- Invitations (bell) ---------- */
+
+.bell-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--bg);
+  border-radius: 999px;
+  background: var(--pink-deep);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.invite-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invite {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1.5px solid var(--divider);
+  border-radius: 16px;
+  background: white;
+}
+
+.invite-folder {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 36px;
+  margin-top: 6px;
+  border: 2px solid var(--tab, #a88bcc);
+  border-radius: 0 10px 10px 10px;
+  background: var(--fill, #eee5f4);
+  font-size: 18px;
+}
+
+.invite-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.modal .invite-text p {
+  text-align: left;
+}
+
+.invite-text p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.invite-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.share-row-waiting {
+  display: block;
+  margin-top: 4px;
+}
+
+.share-badge--waiting {
+  background: #fdf3d8;
+  color: #8a6a1c;
+}
+
+.modal .invite--reply .invite-text p {
+  margin: 0;
+}
+
+.invite--reply.is-new {
+  border-color: var(--lavender, #a58acd);
+  background: #faf6ff;
+}
+
+.invite-new {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #a58acd;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.invite-heading {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #8a8494);
+}

@@ -48,6 +48,7 @@ const PATHS = {
   home: '<path d="M4 11l8-6.5 8 6.5V20h-5v-5.5H9V20H4z"/>',
   card: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17"/>',
   flask: '<path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5.5-9v-6"/>',
+  more: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/>',
   left: '<path d="M15 6l-6 6 6 6"/>',
   right: '<path d="M9 6l6 6-6 6"/>'
 };
@@ -60,7 +61,7 @@ export function icon(name) {
 /* ---------- Buttons ---------- */
 
 /* A round pill button or link.
-   opts: { href, variant: "primary|secondary|glitter", small, block, icon, attrs } */
+   opts: { href, variant: "primary|secondary|glitter", small, block, icon, attrs, type: "submit" } */
 export function btn(label, opts) {
   const o = opts || {};
   const classes = ["btn", "btn--" + (o.variant || "primary")];
@@ -76,7 +77,7 @@ export function btn(label, opts) {
   if (o.href) {
     return '<a class="' + classes.join(" ") + '" href="' + esc(o.href) + '" ' + attrs + ">" + inner + "</a>";
   }
-  return '<button type="button" class="' + classes.join(" ") + '" ' + attrs + ">" + inner + "</button>";
+  return '<button type="' + (o.type === "submit" ? "submit" : "button") + '" class="' + classes.join(" ") + '" ' + attrs + ">" + inner + "</button>";
 }
 
 /* A round icon button (back arrow, +, bell). Always has a label for screen readers. */
@@ -110,7 +111,9 @@ export function folderCard(f, opts) {
   if (hasCover) classes.push("fcard--cover");
   if (locked) classes.push("fcard--locked");
 
-  const foot = f.isMine
+  const foot = o.foot
+    ? esc(o.foot)
+    : f.isMine
     ? '<span class="fcard-dot" aria-hidden="true"></span>' + esc(f.count + (f.count === 1 ? " pinote" : " pinotes"))
     : esc(owner);
 

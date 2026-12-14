@@ -15,8 +15,16 @@
 import { CONFIG, DEMO_MODE } from "./config.js";
 import { supabase, cloudUser, cloudProfile, cloudPlus, refreshProfile } from "./cloud.js";
 
-// Real accounts (Supabase) whenever config.js has the Supabase settings
-const CLOUD = !DEMO_MODE;
+// Real accounts (Supabase) whenever config.js has the Supabase settings.
+// Signed out, everyone is a guest with a workspace on this device.
+function online() {
+  return !DEMO_MODE && Boolean(cloudUser());
+}
+
+// Can people create accounts / sign in on this copy of the site?
+export function accountsOn() {
+  return !DEMO_MODE;
+}
 
 const STORAGE_KEY = "pinoteDemoV1";
 
@@ -220,16 +228,68 @@ export function savedOnDevice() {
    the new account (see README). */
 
 export function isGuest() {
-  return DEMO_MODE;
+  return !online();
 }
 
-// Turn this on only when creating an account really works
+// Creating an account works whenever accounts are switched on
 export function signupReady() {
-  return false;
+  return !DEMO_MODE;
 }
 
 export function hasGuestDrafts() {
   return local.folders.length > 0;
+}
+
+// After signing in: move the guest's folders and pinotes into the
+// account. The database applies the free limits; anything that doesn't
+// fit stays on this device and is tried again next time.
+let bringing = null;
+export function bringGuestDrafts() {
+  if (!online() || !local.folders.length) return Promise.resolve(null);
+  if (bringing) return bringing;
+  bringing = (async function () {
+    let moved = 0;
+    let left = 0;
+    for (const f of local.folders.slice().sort(byCreated)) {
+      // A folder that was half-moved last time keeps its new home
+      let newId = f.movedTo || null;
+      if (!newId) {
+        try {
+          newId = await cloudCreateFolder({ title: f.title, color: f.color, emoji: f.emoji, visibility: "private" });
+          f.movedTo = newId;
+          saveLocal();
+        } catch (err) {
+          left += 1;
+          continue;
+        }
+      }
+      const notes = local.pinotes.filter(function (p) { return p.folder === f.id; }).sort(byCreated);
+      let allMoved = true;
+      for (const p of notes) {
+        try {
+          const pid = await cloudCreatePinote(newId);
+          await cloudUpdatePinote(pid, {
+            title: p.title || "",
+            text: p.text || "",
+            paper: p.paper === "white" && cloudPlus() ? "white" : "original"
+          });
+          local.pinotes = local.pinotes.filter(function (n) { return n !== p; });
+        } catch (err) {
+          allMoved = false;
+        }
+      }
+      if (allMoved) {
+        local.folders = local.folders.filter(function (x) { return x !== f; });
+        moved += 1;
+      } else {
+        left += 1;
+      }
+      saveLocal();
+    }
+    return { moved: moved, left: left };
+  })();
+  bringing.finally(function () { bringing = null; });
+  return bringing;
 }
 
 export function guestDrafts() {
@@ -253,7 +313,7 @@ function newId(prefix) {
 /* ---------- Session and Plus status ---------- */
 
 export function getSession() {
-  if (CLOUD) {
+  if (online()) {
     const user = cloudUser();
     const profile = cloudProfile();
     return { userId: user ? user.id : null, username: profile && profile.username ? profile.username : "", demo: false };
@@ -263,7 +323,7 @@ export function getSession() {
 
 // Your profile emoji ("" = not chosen yet, shows the smiley outline)
 export function getProfileEmoji() {
-  if (CLOUD) {
+  if (online()) {
     const profile = cloudProfile();
     return (profile && profile.avatar_emoji) || "";
   }
@@ -271,7 +331,7 @@ export function getProfileEmoji() {
 }
 
 export function setProfileEmoji(emoji) {
-  if (CLOUD) {
+  if (online()) {
     const profile = cloudProfile();
     if (profile) profile.avatar_emoji = emoji || null;
     supabase().then(function (sb) {
@@ -287,7 +347,7 @@ export function setProfileEmoji(emoji) {
 // (in Supabase this becomes the is_plus() database function,
 // fed only by the payment provider's webhook).
 export function isPlus() {
-  if (CLOUD) return cloudPlus();
+  if (online()) return cloudPlus();
   return Boolean(local.plus);
 }
 
@@ -373,7 +433,7 @@ export async function getProfile(id) {
 }
 
 export async function getMyFolders() {
-  if (CLOUD) return cloudMyFolders();
+  if (online()) return cloudMyFolders();
   return local.folders.slice().sort(byCreated).map(card);
 }
 
@@ -387,7 +447,7 @@ export function isSampleId(id) {
 }
 
 export async function getFolder(id) {
-  if (CLOUD && !isSampleId(id)) return cloudGetFolder(id);
+  if (online() && !isSampleId(id)) return cloudGetFolder(id);
   const folder = allFolders().find(function (f) { return f.id === id; });
   if (!folder) throw new AccessError("not_found");
 
@@ -421,7 +481,7 @@ function pinoteSummary(p, index, folderInfo) {
 
 export async function getPinote(id) {
 
-  if (CLOUD && !isSampleId(id)) return cloudGetPinote(id);
+  if (online() && !isSampleId(id)) return cloudGetPinote(id);
 
   const p = SAMPLE_PINOTES.concat(local.pinotes).find(function (n) { return n.id === id; });
   if (!p) throw new AccessError("not_found");
@@ -445,7 +505,7 @@ export async function getPinote(id) {
 
 export async function createFolder(data) {
 
-  if (CLOUD) return cloudCreateFolder(data);
+  if (online()) return cloudCreateFolder(data);
 
   if (!isPlus() && local.folders.length >= CONFIG.limits.freeFolders) {
     throw new AccessError("limit");
@@ -477,7 +537,7 @@ export async function createFolder(data) {
 
 export async function createPinote(folderId) {
 
-  if (CLOUD) return cloudCreatePinote(folderId);
+  if (online()) return cloudCreatePinote(folderId);
 
   const { folder, pinotes } = await getFolder(folderId);
 
@@ -500,7 +560,7 @@ export async function createPinote(folderId) {
 
 export async function updatePinote(id, changes) {
 
-  if (CLOUD) return cloudUpdatePinote(id, changes);
+  if (online()) return cloudUpdatePinote(id, changes);
 
   const p = local.pinotes.find(function (n) { return n.id === id; });
   if (!p) throw new AccessError("not_found");
@@ -521,7 +581,7 @@ export async function updatePinote(id, changes) {
 
 export function folderCounts() {
   return {
-    folders: CLOUD ? cloudOwnFolderCount : local.folders.length,
+    folders: online() ? cloudOwnFolderCount : local.folders.length,
     limit: CONFIG.limits.freeFolders
   };
 }
@@ -613,7 +673,7 @@ async function cloudMyFolders() {
 
 // Folders other people shared with you ("Shared with me")
 export async function getSharedFolders() {
-  if (!CLOUD) return [];
+  if (!online()) return [];
   const sb = await supabase();
   const { data: rows, error } = await sb.from("folder_members").select("folder_id").eq("user_id", me()).eq("status", "accepted");
   if (error) throw cloudError(error);
@@ -812,7 +872,7 @@ export async function leaveFolder(folderId) {
 
 // Folders people invited you to, waiting for Accept / Decline
 export async function getInvitations() {
-  if (!CLOUD || !cloudUser()) return [];
+  if (!online()) return [];
   const sb = await supabase();
   const { data, error } = await sb.rpc("my_invitations");
   if (error) throw cloudError(error);
@@ -831,7 +891,7 @@ export async function getInvitations() {
 
 // Replies to invitations you sent: "@x accepted / declined …"
 export async function getNotifications() {
-  if (!CLOUD || !cloudUser()) return [];
+  if (!online()) return [];
   const sb = await supabase();
   const { data, error } = await sb.rpc("my_notifications");
   if (error) throw cloudError(error);
@@ -851,7 +911,7 @@ export async function getNotifications() {
 }
 
 export async function markNotificationsRead() {
-  if (!CLOUD || !cloudUser()) return;
+  if (!online()) return;
   const sb = await supabase();
   await sb.rpc("mark_notifications_read");
 }
@@ -868,7 +928,7 @@ export async function declineInvitation(folderId) {
 }
 
 export function sharingReady() {
-  return CLOUD;
+  return online();
 }
 
 export { refreshProfile };

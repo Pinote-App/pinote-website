@@ -7,7 +7,7 @@ import { getMyFolders, getSharedFolders, getInvitations, getNotifications, markN
 import { openFolderMenu, onLongPress } from "../share.js";
 import { esc, btn, iconBtn, icon, folderCard, openModal, closeModal, toast } from "../ui.js";
 import { getPet, bannerPetHTML, mountBannerPet } from "../pet.js";
-import { guestNoteHTML, guestPromptHTML, mountGuestPrompt } from "../guest.js";
+import { guestNoteHTML, guestPromptHTML, mountGuestPrompt, openAccountPopup } from "../guest.js";
 
 const COLORS = ["pink", "yellow", "mint", "lavender", "sky", "peach"];
 const GLITTER = ["glitter-silver", "glitter-pink", "glitter-purple", "glitter-mint", "glitter-gold", "glitter-blue"];
@@ -126,7 +126,9 @@ export async function render(params, query) {
       '<div class="who">' +
         avatarButton(getProfileEmoji()) +
         '<div class="who-row">' +
-          '<span class="handle">' + (isGuest() ? "Guest" : "@" + esc(session.username)) + "</span>" +
+          (isGuest()
+            ? '<button type="button" class="handle handle--guest" data-guest-handle aria-haspopup="dialog">Guest<span class="handle-hint">Sign in</span></button>'
+            : '<span class="handle">@' + esc(session.username) + "</span>") +
           '<span class="banner-pet-strip">' + bannerPetHTML(getPet(), "Your") + "</span>" +
         "</div>" +
       "</div>" +
@@ -315,6 +317,8 @@ export async function render(params, query) {
       }
 
       mountGuestPrompt(root);
+      const guestHandle = root.querySelector("[data-guest-handle]");
+      if (guestHandle) guestHandle.addEventListener("click", openAccountPopup);
 
       const newFolder = function () {
         if (!isPlus() && folderCounts().folders >= CONFIG.limits.freeFolders) {

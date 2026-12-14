@@ -5,7 +5,8 @@
 
 import { DEMO_MODE } from "./config.js";
 import { initCloud, signedIn, onboarded } from "./cloud.js";
-import { isPlus, isSampleId } from "./store.js";
+import { isPlus, isSampleId, bringGuestDrafts } from "./store.js";
+import { toast } from "./ui.js";
 import { closeModal } from "./ui.js";
 import { applyCursor, getCursor } from "./cursor.js";
 
@@ -61,15 +62,23 @@ async function route() {
   // Real accounts: your folders need you to be signed in.
   // Explore, games and the intro game stay open to everyone.
   if (!DEMO_MODE && !match.open) {
-    const needsAccount = ["folders", "plus", "settings"].indexOf(match.tab) !== -1 ||
-      (/^\/(folder|pinote)\//.test(path) && !isSampleId(params.id));
-    if (needsAccount && !signedIn()) {
-      location.replace("#/signin?next=" + encodeURIComponent(hash));
-      return;
-    }
-    if (needsAccount && !onboarded()) {
-      location.replace("#/welcome?next=" + encodeURIComponent(hash));
-      return;
+    // Signed out = guest: Folders and Settings work as a guest
+    // workspace on this device. Only a link to a real account folder
+    // or pinote (and the Plus checkout) needs signing in.
+    const accountLink = /^\/(folder|pinote)\//.test(path) && UUID.test(params.id || "") && !isSampleId(params.id);
+    if (!signedIn()) {
+      if (accountLink || match.tab === "plus") {
+        location.replace("#/signin?next=" + encodeURIComponent(hash));
+        return;
+      }
+    } else if (!onboarded()) {
+      const needsUsername = ["folders", "plus", "settings"].indexOf(match.tab) !== -1 || accountLink;
+      if (needsUsername) {
+        location.replace("#/welcome?next=" + encodeURIComponent(hash));
+        return;
+      }
+    } else {
+      moveGuestDrafts();
     }
   }
 
@@ -131,6 +140,23 @@ window.addEventListener("pinote:plus-changed", function () {
 document.querySelectorAll("[data-demo-badge]").forEach(function (el) {
   el.hidden = !DEMO_MODE;
 });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Folders made as a guest come along into the account
+function moveGuestDrafts() {
+  bringGuestDrafts().then(function (result) {
+    if (!result || (!result.moved && !result.left)) return;
+    const movedText = result.moved === 1
+      ? "Your guest folder is now in your account ✦"
+      : "Your " + result.moved + " guest folders are now in your account ✦";
+    const leftText = result.left === 1
+      ? "1 guest folder didn’t fit the free plan, so it’s still saved on this device."
+      : result.left + " guest folders didn’t fit the free plan, so they’re still saved on this device.";
+    toast(result.moved && result.left ? movedText + " " + leftText : result.moved ? movedText : leftText);
+    if (result.moved && /^#\/folders/.test(location.hash)) route();
+  }).catch(function () {});
+}
 
 async function start() {
   if (!DEMO_MODE) {

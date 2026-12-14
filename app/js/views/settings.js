@@ -5,6 +5,7 @@ import { CONFIG, DEMO_MODE } from "../config.js";
 import { isPlus, setDemoPlus, resetDemo, getSession } from "../store.js";
 import { esc, icon, toast, btn } from "../ui.js";
 import { signOut, cloudUser } from "../cloud.js";
+import { openAccountPopup } from "../guest.js";
 import { CURSORS, cursorImage, getCursor, setCursor } from "../cursor.js";
 import { PETS, petSVG, getPet, setPet, peekNow } from "../pet.js";
 
@@ -108,6 +109,13 @@ export async function render() {
               row("block", "Blocked users", soon) +
               row("logout", "Log out", soon) +
               row("trash", "Delete my account", soon)
+            : !cloudUser()
+            ? "<li>" +
+                '<button type="button" class="row-link" data-account-popup style="border:0;background:none;padding:0;cursor:pointer;text-align:left">' +
+                  '<span class="row-icon">' + icon("at") + "</span>" +
+                  '<span class="row-text">Sign in or create an account<span class="hint">You’re using Pinote as a guest. Your folders are saved on this device.</span></span>' +
+                "</button>" +
+              "</li>"
             : row("at", "Username", "@" + session.username + (cloudUser() && cloudUser().email ? " · " + cloudUser().email : "")) +
               row("text", "Display name", "Coming soon") +
               row("block", "Blocked users", "Coming soon") +
@@ -171,6 +179,9 @@ export async function render() {
           toast("Cursor: " + chosen.name);
         });
       });
+
+      const join = root.querySelector("[data-account-popup]");
+      if (join) join.addEventListener("click", openAccountPopup);
 
       const out = root.querySelector("[data-signout]");
       if (out) {

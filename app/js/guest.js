@@ -7,7 +7,42 @@
    Dismissing it never deletes anything. */
 
 import { isGuest, savedOnDevice, hasGuestDrafts, guestPromptDismissed, dismissGuestPrompt, signupReady } from "./store.js";
-import { esc, btn } from "./ui.js";
+import { esc, btn, openModal, closeModal } from "./ui.js";
+
+// Tapping "Guest" on the banner: sign up or sign in
+export function openAccountPopup() {
+  const ready = signupReady();
+  const here = (location.hash.replace(/^#/, "").split("?")[0]) || "/folders";
+  const next = "?next=" + encodeURIComponent(here);
+  const keep = hasGuestDrafts();
+
+  openModal({
+    title: ready ? "Make Pinote yours" : "Accounts are coming soon",
+    body:
+      '<div class="account-pop">' +
+        '<div class="account-pop-art" aria-hidden="true">' +
+          '<span class="ap-folder c-pink">💌</span>' +
+          '<span class="ap-folder c-yellow">✨</span>' +
+          '<span class="ap-folder c-mint">📝</span>' +
+        "</div>" +
+        (ready
+          ? "<p>With a free account your folders are safe on every device, and you can share them with friends by username.</p>" +
+            (keep ? '<p class="account-pop-keep">✦ The folders you made as a guest come with you.</p>' : "") +
+            '<div class="account-pop-actions">' +
+              btn("Create a free account", { href: "#/signup" + next, attrs: "data-account-go" }) +
+              btn("Sign in", { variant: "secondary", href: "#/signin" + next, attrs: "data-account-go" }) +
+            "</div>" +
+            '<button type="button" class="link-btn account-pop-later" data-modal-close>Keep exploring as a guest</button>'
+          : "<p>Soon you’ll be able to sign in and keep your folders on every device. Until then, everything you make stays here on this device.</p>" +
+            '<div class="account-pop-actions">' + btn("Got it", { attrs: "data-modal-close" }) + "</div>") +
+      "</div>",
+    onMount: function (dialog) {
+      dialog.querySelectorAll("[data-account-go]").forEach(function (a) {
+        a.addEventListener("click", function () { closeModal(); });
+      });
+    }
+  });
+}
 
 // "Guest workspace · Saved on this device" (only if it really survives a reload)
 export function guestLabel() {
